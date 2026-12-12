@@ -1,7 +1,7 @@
 // Mon journal des repas : mise en cache pour l'usage hors connexion
 // Auteur : Sameve Eunice Milka SOKOU, 2026-12-12
 const CACHE = 'journal-repas-v1';
-const FICHIERS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/icon-maskable-512.png'];
+const FICHIERS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
