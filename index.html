@@ -105,7 +105,20 @@ textarea{min-height:76px;resize:vertical}
 .li.m{grid-template-columns:minmax(0,1fr) 7.2em 44px}
 .li .x{width:44px;height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;color:var(--mute)}
 .add{display:flex;gap:6px}.add input{flex:1}.add .btn{min-height:46px;padding:0 16px}
-.sleep{background:var(--leaf2);border-radius:12px;padding:12px;margin-top:10px}
+.sleep{background:var(--leaf2);border-radius:12px;padding:12px;margin-top:14px}
+.sleep summary{cursor:pointer;min-height:32px;list-style-position:outside}.sl{margin-top:14px}
+.step{display:flex;align-items:center;gap:14px}.step button{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:22px;cursor:pointer}.step b{font:800 22px Sora,sans-serif;min-width:1.5em;text-align:center}
+.teaBox{background:light-dark(#fff6e0,#2a2210);border-radius:12px;padding:12px;margin-top:10px}
+.tea{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tea small{color:var(--mute);display:block}.tea button{width:40px;height:40px;border-radius:50%;border:0;background:var(--leaf2);cursor:pointer;color:var(--mute);flex:none}
+.ch{margin:8px 0 22px}.ch h3{font-size:16px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}.ch h3 span{font:500 13px Inter,sans-serif;color:var(--mute)}
+.cc{position:relative;display:flex;align-items:flex-end;gap:3px;height:130px;border-bottom:1.5px solid var(--line)}
+.cc .c{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.cc .c i{display:block;width:100%;max-width:24px;border-radius:4px 4px 0 0;background:var(--leaf)}
+.cc .c i+i{border-radius:0}.cc .c em{font-style:normal;font-size:10px;color:var(--mute);white-space:nowrap}
+.cc .tg{position:absolute;left:0;right:0;border-top:1.5px dashed var(--mango)}
+.cl{display:flex;gap:3px;margin-top:4px}.cl span{flex:1;text-align:center;font-size:10.5px;color:var(--mute);min-width:0}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .sleep .row{gap:8px}.sleep b{font-family:Sora,sans-serif}
 .sleep .dur{font:800 22px Sora,sans-serif;margin-left:6px}
 .meal .th{grid-column:2;width:100%;max-width:260px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-top:6px}
@@ -117,14 +130,44 @@ textarea{min-height:76px;resize:vertical}
   <div id="slots"></div>
   <div class="drinks" id="drinks"></div>
   <p class="hint" id="drinkH"></p>
-  <div class="sleep" id="sleep">
-    <b>Sommeil de la nuit dernière</b><span class="dur" id="sDur"></span>
+  <div class="teaBox" id="teaBox" hidden>
+    <b>Nouveau thé ou tisane</b>
     <div class="row" style="margin-top:10px">
-      <label><span class="lab">Couchée à</span><input type="time" id="sCou"></label>
-      <label><span class="lab">Levée à</span><input type="time" id="sLev"></label>
+      <label><span class="lab">Heure</span><input type="time" id="tT"></label>
+      <label><span class="lab">Nom</span><input type="text" id="tN" list="teasL" placeholder="ex. kinkéliba, thé vert"></label>
     </div>
-    <div class="chips" id="sQual" style="margin-top:10px"></div>
+    <datalist id="teasL"></datalist>
+    <div class="chips" id="tM" style="margin-top:10px"></div>
+    <span class="lab" style="margin-top:12px">Ingrédients</span>
+    <div class="add"><input type="text" id="tIn" placeholder="ex. gingembre" enterkeyhint="done"><button type="button" class="btn ghost" id="tAdd">Ajouter</button></div>
+    <div class="tags" id="tTags"></div>
+    <div class="sugg" id="tSugg"></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn ghost" id="tCancel">Annuler</button><button type="button" class="btn primary" id="tSave" style="flex:1">Enregistrer le thé</button></div>
   </div>
+  <div id="teaList"></div>
+  <details class="sleep" id="sleep" open>
+    <summary><b>Sommeil</b><span class="dur" id="sDur"></span></summary>
+    <span class="lab sl">Ai-je dormi cette nuit ?</span><div class="chips" data-sk="dormi"></div>
+    <div id="sNight">
+      <div class="row" style="margin-top:12px">
+        <label><span class="lab">Couchée à</span><input type="time" data-sk="coucher"></label>
+        <label><span class="lab">Levée à</span><input type="time" data-sk="lever"></label>
+      </div>
+      <span class="lab sl">Réveils pendant la nuit</span>
+      <div class="step"><button type="button" data-rv="-1" aria-label="Moins">−</button><b id="sRv">0</b><button type="button" data-rv="1" aria-label="Plus">+</button></div>
+      <div id="sRend"><span class="lab sl">Après le premier réveil, je me suis rendormie…</span><div class="chips" data-sk="rendormie"></div></div>
+      <span class="lab sl">Au réveil, je me sentais</span><div class="chips" data-sk="reveil"></div>
+      <span class="lab sl">Qualité de la nuit</span><div class="chips" data-sk="qualite"></div>
+    </div>
+    <span class="lab sl">Ai-je dormi dans la journée ?</span><div class="chips" data-sk="sieste"></div>
+    <div id="sNap">
+      <div class="row" style="margin-top:12px">
+        <label><span class="lab">Endormie à</span><input type="time" data-sk="siesteDeb"></label>
+        <label><span class="lab">Réveillée à</span><input type="time" data-sk="siesteFin"></label>
+      </div>
+      <span class="lab sl">Après la sieste, je me sentais</span><div class="chips" data-sk="siesteRess"></div>
+    </div>
+  </details>
   <form id="f" autocomplete="off">
     <h2 class="sec" id="ftitle">Nouveau repas</h2>
     <div class="row">
@@ -234,6 +277,8 @@ pre{background:var(--leaf2);border-radius:10px;padding:12px;font-size:12px;max-h
 </style>
 <section class="view" id="v-stat" hidden>
   <div class="kpis" id="kpis"></div>
+  <h2 class="sec">Mes 14 derniers jours</h2>
+  <div id="charts"></div>
   <h2 class="sec">Aliments le plus souvent suivis de symptômes</h2>
   <p class="hint" style="margin-top:-6px">Part des repas contenant l'ingrédient où vous avez noté un symptôme (au moins 2 repas). C'est une piste à discuter avec votre médecin, pas un diagnostic.</p>
   <div class="rank" id="rIng"></div>
@@ -301,7 +346,7 @@ ol.steps{margin:0;padding-left:1.2em}ol.steps li{margin:4px 0}
     <label class="btn ghost fbtn">Choisir un fichier CSV<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></label>
     <p class="msg" id="csvMsg"></p>
   </div>
-  <p class="hint" style="text-align:center">Version 1.1, 12 décembre 2026. Les mises à jour s'installent toutes seules à l'ouverture, avec internet.</p>
+  <p class="hint" style="text-align:center">Version 1.2, 12 décembre 2026. Les mises à jour s'installent toutes seules à l'ouverture, avec internet.</p>
 </section>
 </main>
 
@@ -314,6 +359,11 @@ const LT=['Maquis','Restaurant','Vendeuse de rue','Cantine','Supermarché','Boul
 const CUI=['Frit','Braisé / grillé','Bouilli','En sauce','Vapeur','Au four','Cru','Réchauffé','Fumé'];
 const SYM=['Aucun','Douleurs / crampes','Ballonnements','Gaz bloqués','Gaz','Brûlures','Nausée','Diarrhée','Constipation','Fatigue','Autre'];
 const QUAL=['Bonne','Moyenne','Mauvaise'];
+const SLEEP={dormi:['Oui','Très peu','Pas du tout'],rendormie:['Oui, facilement','Difficilement','Non'],reveil:['Reposée','Un peu fatiguée','Très fatiguée'],qualite:QUAL,sieste:['Oui','Non'],siesteRess:['Reposée','Un peu fatiguée','Très fatiguée','Lourde']};
+const TEA_ING=['Citronnelle','Gingembre','Kinkéliba','Menthe','Cannelle','Citron','Miel','Sucre','Lait','Clou de girofle','Moringa','Bissap','Thé vert'];
+const teaN=dd=>dd?.teas?dd.teas.length:(dd?.the||0);
+const napMin=dd=>dd?.sieste==='Oui'?durMin(dd.siesteDeb,dd.siesteFin):null;
+const nightMin=dd=>dd?.dormi==='Pas du tout'?0:durMin(dd?.coucher,dd?.lever);
 const $=s=>document.querySelector(s),F=$('#f');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -468,10 +518,10 @@ function drawToday(){
     return`<div class="slot"><div><b>${t}</b>${st}</div><div class="act">${act}</div></div>`}).join('')+snack;
   const dd=days[d]||{};
   $('#drinkH').textContent=`Verre de ${glassMl()} mL. Repère courant : 1,5 à 2 L de boissons par jour, un peu plus quand il fait chaud.`;
-  if(document.activeElement!==$('#sCou'))$('#sCou').value=dd.coucher||'';if(document.activeElement!==$('#sLev'))$('#sLev').value=dd.lever||'';
-  $('#sDur').textContent=hm(durMin(dd.coucher,dd.lever));
-  $('#sQual').innerHTML=QUAL.map(q=>`<button type="button" class="chip" data-q="${q}" aria-pressed="${dd.qualite===q}">Nuit ${q.toLowerCase()}</button>`).join('');
-  $('#drinks').innerHTML=[['eau',`verres d'eau = ${liters(dd.eau||0)} L`],['the','tasses de thé / tisane']].map(([k,l])=>`<div class="dr"><button data-dk="${k}" data-dv="-1" aria-label="Retirer">−</button><div style="text-align:center"><b>${dd[k]||0}</b><span>${l}</span></div><button data-dk="${k}" data-dv="1" aria-label="Ajouter">+</button></div>`).join('');
+  $('#drinks').innerHTML=`<div class="dr"><button data-dk="eau" data-dv="-1" aria-label="Retirer">−</button><div style="text-align:center"><b>${dd.eau||0}</b><span>verres d'eau = ${liters(dd.eau||0)} L</span></div><button data-dk="eau" data-dv="1" aria-label="Ajouter">+</button></div>
+    <div class="dr"><div style="text-align:center;flex:1"><b>${teaN(dd)}</b><span>thés / tisanes</span></div><button id="teaOpen" aria-label="Ajouter un thé">+</button></div>`;
+  $('#teaList').innerHTML=(dd.teas||[]).map((x,i)=>`<div class="tea"><div><b>${esc(x.t)}</b> · ${esc(x.n||'Thé')} · ${x.m==='maison'?'fait maison':'acheté'}<small>${esc((x.ing||[]).join(', ')||'Sans ingrédient noté')}</small></div><button data-tdel="${i}" aria-label="Supprimer ce thé">✕</button></div>`).join('');
+  drawSleep(dd);
 }
 $('#slots').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ate){if(editId)resetForm();sel.type=b.dataset.ate;chips();firstItem()?.focus();$('#ftitle').scrollIntoView({behavior:'smooth'})}
@@ -480,10 +530,42 @@ $('#slots').addEventListener('click',async e=>{const b=e.target.closest('button'
 let dTimer;
 function saveDay(patch){const d=nowD();const cur={kind:'day',d,eau:0,the:0,...(days[d]||{}),...patch};delete cur.id;days[d]=cur;drawToday();
   clearTimeout(dTimer);dTimer=setTimeout(()=>put('day-'+d,{...days[d]}).catch(()=>status("Échec de l'enregistrement.")),700)}
-$('#sCou').addEventListener('change',e=>saveDay({coucher:e.target.value}));
-$('#sLev').addEventListener('change',e=>saveDay({lever:e.target.value}));
-$('#sQual').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)saveDay({qualite:(days[nowD()]||{}).qualite===b.dataset.q?'':b.dataset.q})});
-$('#drinks').addEventListener('click',e=>{const b=e.target.closest('[data-dk]');if(!b)return;const d=nowD(),k=b.dataset.dk;
+function drawSleep(dd){
+  for(const el of document.querySelectorAll('#sleep .chips[data-sk]')){const k=el.dataset.sk;el.innerHTML=SLEEP[k].map(v=>`<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${dd[k]===v}">${esc(v)}</button>`).join('')}
+  for(const el of document.querySelectorAll('#sleep input[data-sk]'))if(document.activeElement!==el)el.value=dd[el.dataset.sk]||'';
+  $('#sRv').textContent=dd.reveils||0;$('#sRend').hidden=!(dd.reveils>0);
+  $('#sNight').hidden=dd.dormi==='Pas du tout';$('#sNap').hidden=dd.sieste!=='Oui';
+  const n=nightMin(dd),z=napMin(dd);
+  $('#sDur').textContent=[n!=null?'nuit '+hm(n):'',z?'sieste '+hm(z):''].filter(Boolean).join(' · ');
+}
+$('#sleep').addEventListener('click',e=>{const b=e.target.closest('.chip');const dd=days[nowD()]||{};
+  if(b){const k=b.parentElement.dataset.sk;saveDay({[k]:dd[k]===b.dataset.v?'':b.dataset.v});return}
+  const v=e.target.closest('[data-rv]');if(v)saveDay({reveils:Math.max(0,(dd.reveils||0)+ +v.dataset.rv)})});
+$('#sleep').addEventListener('change',e=>{const k=e.target.dataset.sk;if(k)saveDay({[k]:e.target.value})});
+
+/* thés */
+let tea=null;
+function drawTea(){if(!tea)return;
+  $('#tM').innerHTML=[['maison','Fait maison'],['achete','Acheté (sachet, bouteille…)']].map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${tea.m===v}">${l}</button>`).join('');
+  $('#tTags').innerHTML=tea.ing.map((x,i)=>`<span class="tag">${esc(x)}<button type="button" data-ti="${i}" aria-label="Retirer ${esc(x)}">✕</button></span>`).join('');
+  const past={};Object.values(days).forEach(d=>(d.teas||[]).forEach(t=>(t.ing||[]).forEach(x=>past[x]=(past[x]||0)+1)));
+  const sug=[...new Set([...Object.keys(past).sort((a,b)=>past[b]-past[a]),...TEA_ING])].filter(x=>!tea.ing.some(y=>y.toLowerCase()===x.toLowerCase())).slice(0,12);
+  $('#tSugg').innerHTML=sug.map(x=>`<button type="button" data-ts="${esc(x)}">+ ${esc(x)}</button>`).join('');
+  $('#teasL').innerHTML=[...new Set(Object.values(days).flatMap(d=>(d.teas||[]).map(t=>t.n).filter(Boolean)))].map(x=>`<option value="${esc(x)}">`).join('')}
+const tAddIng=v=>{v.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{x=x.charAt(0).toUpperCase()+x.slice(1);if(!tea.ing.some(y=>y.toLowerCase()===x.toLowerCase()))tea.ing.push(x)});$('#tIn').value='';drawTea()};
+$('#drinks').addEventListener('click',e=>{if(!e.target.closest('#teaOpen'))return;tea={m:'maison',ing:[]};$('#tT').value=nowT();$('#tN').value='';$('#teaBox').hidden=false;drawTea();$('#tN').focus()});
+$('#tM').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){tea.m=b.dataset.v;drawTea()}});
+$('#tAdd').onclick=()=>{tAddIng($('#tIn').value);$('#tIn').focus()};
+$('#tIn').addEventListener('input',e=>{if(/[,;\n]/.test(e.target.value))tAddIng(e.target.value)});
+$('#tTags').addEventListener('click',e=>{const b=e.target.closest('[data-ti]');if(b){tea.ing.splice(+b.dataset.ti,1);drawTea()}});
+$('#tSugg').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(b){tea.ing.push(b.dataset.ts);drawTea()}});
+$('#tCancel').onclick=()=>{tea=null;$('#teaBox').hidden=true};
+$('#tSave').onclick=()=>{if($('#tIn').value.trim())tAddIng($('#tIn').value);const dd=days[nowD()]||{};
+  const list=[...(dd.teas||[]),{t:$('#tT').value||nowT(),n:$('#tN').value.trim(),m:tea.m,ing:[...tea.ing]}].sort((a,b)=>a.t.localeCompare(b.t));
+  tea=null;$('#teaBox').hidden=true;saveDay({teas:list,the:list.length});status('Thé enregistré.')};
+$('#teaList').addEventListener('click',e=>{const b=e.target.closest('[data-tdel]');if(!b)return;const dd=days[nowD()]||{};
+  if(b.dataset.armed){const list=(dd.teas||[]).filter((_,i)=>i!==+b.dataset.tdel);saveDay({teas:list,the:list.length})}else{b.dataset.armed='1';b.textContent='?';b.setAttribute('aria-label','Confirmer la suppression')}});
+$('#drinks').addEventListener('click',e=>{const b=e.target.closest('[data-dk]');/* eau */if(!b)return;const d=nowD(),k=b.dataset.dk;
   saveDay({[k]:Math.max(0,((days[d]||{})[k]||0)+ +b.dataset.dv)})});
 
 /* conseils */
@@ -498,7 +580,7 @@ async function advise(r){
   const meal=[`Moment : ${r.type||'?'} à ${r.t}`,`Aliments (avec cuisson) : ${mealLabel(r)||'-'}`,`Ingrédients : ${(r.ing||[]).join(', ')||'-'}`,`Médicaments pris : ${medTxt(r)||'aucun'}`,`Boissons : ${r.boi||'-'}`,
     `Origine : ${r.prep==='moi'?'fait maison':r.prep==='achete'?'acheté'+(r.lieuType?' ('+r.lieuType+')':''):r.prep==='autre'?'préparé par quelqu\'un d\'autre':'-'}`,
     `Symptômes notés : ${hasSym(r)?symTxt(r)+' ('+r.int+'/10)':(r.sym||[]).includes('Aucun')?'aucun':'pas encore notés'}`,
-    `Aujourd'hui : ${liters(dd.eau||0)} L d'eau, ${dd.the||0} tasses de thé ou tisane${sk?', repas sautés : '+sk:''}${durMin(dd.coucher,dd.lever)!=null?', sommeil la nuit dernière : '+hm(durMin(dd.coucher,dd.lever))+(dd.qualite?' ('+dd.qualite.toLowerCase()+')':''):''}`].join('\n');
+    `Aujourd'hui : ${liters(dd.eau||0)} L d'eau, ${teaN(dd)} thés ou tisanes${dd.teas?.length?' ('+dd.teas.map(t=>t.t+' '+(t.n||'thé')+(t.ing?.length?' avec '+t.ing.join(', '):'')+(t.m==='maison'?', fait maison':', acheté')).join(' ; ')+')':''}${sk?', repas sautés : '+sk:''}${nightMin(dd)!=null?', sommeil la nuit dernière : '+hm(nightMin(dd))+(dd.reveils?', '+dd.reveils+' réveil(s)':'')+(dd.reveil?', au réveil : '+dd.reveil.toLowerCase():''):''}${napMin(dd)?', sieste de '+hm(napMin(dd)):''}`].join('\n');
   const prompt=`Tu es un conseiller en hygiène alimentaire, bienveillant et prudent. Une personne vivant à Abidjan (Côte d'Ivoire) tient un journal de ses repas pour comprendre des troubles digestifs (ballonnements, gaz, crampes, transit).
 
 Repas qu'elle vient de noter :
@@ -536,7 +618,7 @@ function drawLog(){
   const g={};list.forEach(r=>(g[r.d]=g[r.d]||[]).push(r));
   $('#days').innerHTML=Object.keys(g).map(d=>{
     const dt=new Date(d+'T12:00:00'),lab=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-    return`<div class="day"><h3>${esc(lab.charAt(0).toUpperCase()+lab.slice(1))}<span>${g[d].filter(isMeal).length} repas${days[d]?.eau?' · '+liters(days[d].eau)+' L d\'eau':''}${days[d]?.the?' · '+days[d].the+' thé':''}${durMin(days[d]?.coucher,days[d]?.lever)!=null?' · nuit '+hm(durMin(days[d].coucher,days[d].lever)):''}</span></h3>`+g[d].map(r=>{
+    return`<div class="day"><h3>${esc(lab.charAt(0).toUpperCase()+lab.slice(1))}<span>${g[d].filter(isMeal).length} repas${days[d]?.eau?' · '+liters(days[d].eau)+' L d\'eau':''}${teaN(days[d])?' · '+teaN(days[d])+' thé':''}${nightMin(days[d])!=null?' · nuit '+hm(nightMin(days[d])):''}${napMin(days[d])?' · sieste '+hm(napMin(days[d])):''}</span></h3>`+g[d].map(r=>{
       if(!isMeal(r))return`<button class="meal" data-id="${esc(r.id)}"><span class="h">${esc(r.t)}</span><span class="p">${esc(r.type||'Repas')} sauté</span><span class="b"><span class="bd s">Pas mangé</span></span></button>`;
       const src=r.prep==='moi'?'Fait maison':r.prep==='achete'?'Acheté'+(r.lieu?' · '+r.lieu:'')+(r.lieuType?' ('+r.lieuType+')':''):r.prep==='autre'?'Préparé par '+(r.par||'quelqu\'un'):'';
       const s=hasSym(r)?`<span class="bd s">${esc(symTxt(r))}${r.int?' · '+r.int+'/10':''}${r.symT?' · '+r.symT:''}</span>`:(r.sym||[]).includes('Aucun')?'<span class="bd ok">Aucun symptôme</span>':'';
@@ -550,12 +632,33 @@ $('#days').addEventListener('click',e=>{const b=e.target.closest('.meal');if(!b)
 
 /* analyse */
 function bars(el,items,green){el.innerHTML=items.length?items.map(([l,p,txt])=>`<div class="rk"><span>${esc(l)}</span><span class="tr${green?' g':''}"><i style="width:${Math.max(2,Math.round(p*100))}%"></i></span><em>${esc(txt)}</em></div>`).join(''):'<p class="hint">Pas encore assez de repas notés.</p>'}
+function colChart(title,note,data,o){
+  const mx=Math.max(o.min||1,...data.map(x=>(x.v||0)+(x.v2||0)));
+  const cols=data.map(x=>`<div class="c"><em>${x.v||x.v2?esc(o.fmt?o.fmt(x):x.v):''}</em>${x.v2?`<i style="height:${x.v2/mx*100}%;background:${o.c2}"></i>`:''}<i style="height:${(x.v||0)/mx*100}%;background:${o.c||'var(--leaf)'}"></i></div>`).join('');
+  return`<div class="ch"><h3>${title}<span>${note}</span></h3><div class="cc">${o.tg?`<div class="tg" style="bottom:${Math.min(100,o.tg/mx*100)}%"></div>`:''}${cols}</div>
+    <div class="cl">${data.map(x=>`<span>${x.lab}</span>`).join('')}</div>${o.lg?`<div class="lg">${o.lg}</div>`:''}</div>`}
+function drawCharts(){
+  const ds=[];for(let i=13;i>=0;i--){const t=new Date();t.setDate(t.getDate()-i);ds.push(t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate()))}
+  const lab=d=>+d.slice(8);
+  const w=ds.map(d=>({lab:lab(d),v:+(((days[d]?.eau||0)*glassMl())/1000).toFixed(2)}));
+  const sp=ds.map(d=>({lab:lab(d),v:(nightMin(days[d])||0)/60,v2:(napMin(days[d])||0)/60}));
+  const sy=ds.map(d=>{const m=rows.filter(r=>r.d===d&&isMeal(r));return{lab:lab(d),v:Math.max(0,...m.filter(hasSym).map(r=>r.int||1))}});
+  const ml=ds.map(d=>{const m=rows.filter(r=>r.d===d);return{lab:lab(d),v:m.filter(isMeal).length,v2:m.filter(r=>!isMeal(r)).length}});
+  const th=ds.map(d=>({lab:lab(d),v:teaN(days[d])}));
+  $('#charts').innerHTML=
+    colChart("Eau bue","litres par jour",w,{min:2,tg:1.5,fmt:x=>String(x.v).replace('.',','),lg:'<span><i style="background:var(--mango);height:2px"></i>repère 1,5 L</span>'})+
+    colChart('Sommeil','heures par jour',sp,{min:8,tg:7,c2:'var(--mango)',fmt:x=>String(Math.round((x.v+(x.v2||0))*10)/10).replace('.',','),lg:'<span><i style="background:var(--leaf)"></i>nuit</span><span><i style="background:var(--mango)"></i>sieste</span><span>pointillés : 7 h</span>'})+
+    colChart('Symptômes','intensité la plus forte du jour, sur 10',sy,{min:10,c:'var(--warn)'})+
+    colChart('Repas','mangés et sautés',ml,{min:3,c2:'var(--warn)',fmt:x=>x.v+(x.v2?'+'+x.v2:''),lg:'<span><i style="background:var(--leaf)"></i>mangés</span><span><i style="background:var(--warn)"></i>sautés</span>'})+
+    colChart('Thés et tisanes','par jour',th,{min:3,c:'var(--mango)'});
+}
 function drawStat(){
+  drawCharts();
   const ml=rows.filter(isMeal),n=ml.length,ns=ml.filter(hasSym).length,nm=ml.filter(r=>r.prep==='moi').length,nsk=rows.length-n;
   const dv=Object.values(days).filter(x=>x.eau),avg=dv.length?liters(dv.reduce((a,x)=>a+x.eau,0)/dv.length)+' L':'—';
-  const sl=Object.values(days).map(x=>durMin(x.coucher,x.lever)).filter(x=>x!=null),sAvg=sl.length?hm(Math.round(sl.reduce((a,b)=>a+b,0)/sl.length)):'—';
+  const sl=Object.values(days).map(nightMin).filter(x=>x!=null),sAvg=sl.length?hm(Math.round(sl.reduce((a,b)=>a+b,0)/sl.length)):'—';
   $('#kpis').innerHTML=`<div class="kpi"><b>${n}</b><span>repas notés</span></div><div class="kpi"><b>${n?Math.round(ns/n*100):0}%</b><span>suivis de symptômes</span></div><div class="kpi"><b>${nsk}</b><span>repas sautés</span></div><div class="kpi"><b>${avg}</b><span>d'eau par jour en moyenne</span></div><div class="kpi"><b>${sAvg}</b><span>de sommeil en moyenne</span></div><div class="kpi"><b>${ml.filter(r=>isSnack(r.type)).length}</b><span>grignotages</span></div>`;
-  const grp={court:{n:0,s:0},ok:{n:0,s:0}};ml.forEach(r=>{const m=durMin(days[r.d]?.coucher,days[r.d]?.lever);if(m==null)return;const g=m<360?grp.court:grp.ok;g.n++;if(hasSym(r))g.s++});
+  const grp={court:{n:0,s:0},ok:{n:0,s:0}};ml.forEach(r=>{const m=nightMin(days[r.d]);if(m==null)return;const g=m<360?grp.court:grp.ok;g.n++;if(hasSym(r))g.s++});
   bars($('#rSleep'),[['Nuit de moins de 6 h',grp.court],['Nuit de 6 h ou plus',grp.ok]].filter(x=>x[1].n).map(([l,o])=>[l,o.s/o.n,`${o.s}/${o.n} repas`]));
   const st={};rows.forEach(r=>foods(r).forEach(x=>{const k=x.toLowerCase();st[k]=st[k]||{l:x,n:0,s:0};st[k].n++;if(hasSym(r))st[k].s++}));
   bars($('#rIng'),Object.values(st).filter(o=>o.n>=2).sort((a,b)=>b.s/b.n-a.s/a.n||b.n-a.n).slice(0,12).map(o=>[o.l,o.s/o.n,`${o.s}/${o.n} repas`]));
