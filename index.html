@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="author" content="Sameve Eunice Milka SOKOU">
+<meta name="date" content="2026-12-12T00:14:49+00:00">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Journal personnel des repas, de l'hydratation et du confort digestif.">
+<meta name="theme-color" content="#13503b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mes repas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Mon journal des repas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1512);--ink:light-dark(#16211c,#e8efe9);--mute:light-dark(#5b6b63,#9aaba2);--leaf:#13503b;--leaf2:light-dark(#e6f0ea,#18261f);--line:light-dark(#dbe5df,#26352d);--mango:#f2a20c;--warn:light-dark(#b4361c,#ff8a6b);--card:light-dark(#fbfcfb,#141d18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--leaf);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 0 18px}
+.top h1{font-size:clamp(28px,6vw,40px);font-weight:800}
+.top p{margin:6px 0 0;color:#cfe3d8;font-size:15px}
+.today{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font-size:14px}
+.pill b{color:var(--mango)}
+.tabs{position:sticky;top:0;padding-top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px}
+.tab{flex:1;border:0;background:none;padding:14px 6px;min-height:48px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--mango)}
+.status{font-size:13px;color:var(--mute);padding:8px 0 0}
+</style>
+<header class="top"><div class="wrap">
+  <h1>Mon journal des repas</h1>
+  <p>Ce que je mange, quand, d'où ça vient, et comment je me sens après.</p>
+  <div class="today" id="today"><span class="pill">Chargement…</span></div>
+</div></header>
+<nav class="tabs"><div class="wrap" role="tablist">
+  <button class="tab" role="tab" id="t-add" aria-selected="true" data-v="add">Ajouter</button>
+  <button class="tab" role="tab" id="t-log" aria-selected="false" data-v="log">Journal</button>
+  <button class="tab" role="tab" id="t-stat" aria-selected="false" data-v="stat">Analyse</button>
+  <button class="tab" role="tab" id="t-set" aria-selected="false" data-v="set">Réglages</button>
+</div></nav>
+<div class="wrap"><div class="status" id="status">Chargement de vos repas…</div></div>
+
+<style>
+.view{padding:18px 0 60px}
+.view[hidden]{display:none}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend,.lab{font-weight:600;font-size:15px;margin-bottom:8px;display:block;padding:0}
+.sec{font-family:Sora,sans-serif;font-size:19px;margin:28px 0 14px;padding-top:18px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input[type=text],input[type=date],input[type=time],input[type=number],input[type=search],select,textarea{width:100%;font-size:16px;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:76px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:42px;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{background:var(--leaf2);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;display:inline-flex;align-items:center;gap:4px}
+.tag button{border:0;background:none;width:28px;height:28px;border-radius:50%;cursor:pointer;color:var(--mute)}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sugg button{border:1px dashed var(--line);background:none;border-radius:999px;padding:4px 10px;font-size:13px;color:var(--mute);cursor:pointer;min-height:32px}
+.range{display:flex;align-items:center;gap:12px}
+.range input{flex:1;accent-color:var(--warn)}
+.range output{font-weight:600;width:3.2em;text-align:right;white-space:nowrap}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);display:flex;gap:10px}
+.btn{border:0;border-radius:12px;min-height:50px;padding:0 20px;font-weight:600;cursor:pointer}
+.primary{background:var(--mango);color:#1b1300;flex:1}
+.ghost{background:var(--leaf2)}
+.danger{background:none;color:var(--warn);border:1.5px solid currentColor}
+[data-if][hidden]{display:none}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.slot b{font-family:Sora,sans-serif}.slot small{display:block;color:var(--mute);font-size:14px}
+.slot .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sm{min-height:42px;padding:0 14px;border-radius:10px;font-size:14px}
+.ok{color:var(--leaf)}:root[data-theme=dark] .ok{color:#7fd3a8}
+.drinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.dr{background:var(--leaf2);border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dr b{font:800 26px Sora,sans-serif;display:block;line-height:1}.dr span{font-size:13px;color:var(--mute)}
+.dr button{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:22px;cursor:pointer}
+.adv{background:light-dark(#fff6e0,#2a2210);border-radius:14px;padding:16px;margin-bottom:16px}
+.adv h3{font-size:17px;margin-bottom:8px}.adv p{margin:0;white-space:pre-line}
+.cs{grid-column:2;font-size:14px;margin:0 0 12px 5.2em}.cs summary{cursor:pointer;color:var(--leaf);font-weight:600;min-height:32px}
+:root[data-theme=dark] .cs summary{color:#7fd3a8}.cs p{white-space:pre-line;margin:6px 0 0}
+@media(max-width:520px){.drinks{grid-template-columns:minmax(0,1fr)}.cs{margin-left:0}}
+.ph img{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin-bottom:10px}
+.phb{display:inline-flex;align-items:center;justify-content:center}
+.meal .th{grid-column:2;width:100%;max-width:260px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-top:6px}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap">
+<section class="view" id="v-add">
+  <h2 class="sec" style="border:0;margin-top:0;padding-top:0">Aujourd'hui</h2>
+  <div id="slots"></div>
+  <div class="drinks" id="drinks"></div>
+  <form id="f" autocomplete="off">
+    <h2 class="sec" id="ftitle">Nouveau repas</h2>
+    <div class="row">
+      <label><span class="lab">Date</span><input type="date" name="d" required></label>
+      <label><span class="lab">Heure de prise</span><input type="time" name="t" required></label>
+    </div>
+    <fieldset style="margin-top:20px"><legend>Moment</legend><div class="chips" data-one="type"></div></fieldset>
+    <label><span class="lab">Plat</span><input type="text" name="plat" placeholder="ex. attiéké poisson braisé"></label>
+    <fieldset style="margin-top:20px"><legend>Ingrédients</legend>
+      <input type="text" id="ingIn" placeholder="Tapez un ingrédient puis Entrée">
+      <div class="tags" id="ingTags"></div>
+      <div class="sugg" id="ingSugg"></div>
+    </fieldset>
+    <label><span class="lab">Boissons</span><input type="text" name="boi" placeholder="ex. eau, bissap, café"></label>
+    <fieldset style="margin-top:20px"><legend>Mode de cuisson</legend><div class="chips" data-many="cuisson"></div></fieldset>
+    <fieldset><legend>Photo de l'assiette</legend>
+      <div class="ph" id="ph"></div>
+      <label class="btn ghost phb" id="phb"><input type="file" accept="image/*" id="phIn" hidden><span id="phL">Ajouter une photo</span></label>
+      <p class="hint" id="phH"></p>
+    </fieldset>
+
+    <h2 class="sec">Préparation</h2>
+    <fieldset><legend>Qui l'a préparé ?</legend><div class="chips" data-one="prep"></div></fieldset>
+    <div data-if="achete" hidden>
+      <label><span class="lab">Où je l'ai acheté</span><input type="text" name="lieu" list="lieux" placeholder="ex. maquis chez Tantie Awa"></label>
+      <datalist id="lieux"></datalist>
+      <fieldset style="margin-top:16px"><legend>Type d'endroit</legend><div class="chips" data-one="lieuType"></div></fieldset>
+      <div class="row">
+        <label><span class="lab">Quartier / commune</span><input type="text" name="quartier" list="quartiers" placeholder="ex. Cocody Angré"></label>
+        <label><span class="lab">Prix (FCFA)</span><input type="number" name="prix" inputmode="numeric" min="0" step="50"></label>
+      </div>
+      <datalist id="quartiers"></datalist>
+    </div>
+    <div data-if="autre" hidden>
+      <label><span class="lab">Préparé par qui ?</span><input type="text" name="par" placeholder="ex. maman, collègue"></label>
+    </div>
+
+    <h2 class="sec">Ressenti après le repas</h2>
+    <fieldset><legend>Symptômes</legend><div class="chips" data-many="sym"></div></fieldset>
+    <div data-if="sym" hidden>
+      <label class="lab" for="int">Intensité</label>
+      <div class="range"><input type="range" id="int" name="int" min="0" max="10" value="0"><output id="intO">0/10</output></div>
+      <div class="row" style="margin-top:14px">
+        <label><span class="lab">Apparus à</span><input type="time" name="symT"></label>
+        <label><span class="lab">Gaz évacués ?</span><select name="gaz"><option value="">—</option><option>Oui</option><option>Difficilement</option><option>Non</option></select></label>
+      </div>
+    </div>
+    <h2 class="sec">Médicaments et compléments</h2>
+    <div class="row">
+      <label><span class="lab">Pris avec ou autour de ce repas</span><input type="text" name="med" list="meds" placeholder="ex. nom du médicament, dose"></label>
+      <label><span class="lab">Heure de prise</span><input type="time" name="medT"></label>
+    </div>
+    <datalist id="meds"></datalist>
+    <div class="row" style="margin-top:20px">
+      <label><span class="lab">Selles</span><select name="selles"><option value="">—</option><option>Non</option><option>Oui, normales</option><option>Oui, dures</option><option>Oui, molles</option><option>Oui, liquides</option></select></label>
+      <label><span class="lab">Stress du jour</span><select name="stress"><option value="">—</option><option>Calme</option><option>Moyen</option><option>Élevé</option></select></label>
+    </div>
+    <label style="display:block;margin-top:20px"><span class="lab">Remarques</span><textarea name="notes" placeholder="Mangé vite, sommeil, règles, sport…"></textarea></label>
+    <p class="hint">Vous pouvez enregistrer tout de suite et compléter le ressenti plus tard depuis le Journal.</p>
+    <div class="bar">
+      <button type="button" class="btn ghost" id="cancel" hidden>Annuler</button>
+      <button type="button" class="btn danger" id="del" hidden>Supprimer</button>
+      <button type="button" class="btn ghost" id="askBtn" hidden>Conseils</button>
+      <button class="btn primary" id="save">Enregistrer le repas</button>
+    </div>
+  </form>
+</section>
+
+<style>
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.day{margin-top:26px}
+.day h3{font-size:17px;padding-bottom:8px;border-bottom:2px solid var(--leaf);display:flex;justify-content:space-between;gap:8px}
+.day h3 span{font:500 13px Inter,sans-serif;color:var(--mute)}
+.meal{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.meal .h{font:600 18px Sora,sans-serif;white-space:nowrap}
+.meal .p{font-weight:600}
+.meal .m{font-size:14px;color:var(--mute);grid-column:2}
+.meal .b{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.bd{font-size:12.5px;border-radius:6px;padding:2px 8px;background:var(--leaf2);white-space:nowrap}
+.bd.s{background:light-dark(#fde6df,#3a1d16);color:var(--warn)}
+.bd.ok{background:light-dark(#e6f4ea,#16301f)}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+</style>
+<section class="view" id="v-log" hidden>
+  <div class="adv" id="adv" hidden><h3 id="advT"></h3><p id="advB"></p></div>
+  <input type="search" id="q" placeholder="Chercher un plat, un ingrédient, un lieu…">
+  <div class="filters chips" id="flt"></div>
+  <div id="days"></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--leaf2);border-radius:12px;padding:12px}
+.kpi b{display:block;font:800 clamp(22px,6vw,30px) Sora,sans-serif}
+.kpi span{font-size:13px;color:var(--mute)}
+.rank{margin-top:10px}
+.rk{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:7px 0;font-size:15px}
+.rk .tr{height:12px;background:var(--leaf2);border-radius:6px;overflow:hidden}
+.rk .tr i{display:block;height:100%;background:var(--warn);border-radius:6px}
+.rk .tr.g i{background:var(--leaf)}
+.rk em{font-style:normal;text-align:right;font-size:13px;color:var(--mute);white-space:nowrap}
+pre{background:var(--leaf2);border-radius:10px;padding:12px;font-size:12px;max-height:180px}
+</style>
+<section class="view" id="v-stat" hidden>
+  <div class="kpis" id="kpis"></div>
+  <h2 class="sec">Ingrédients le plus souvent suivis de symptômes</h2>
+  <p class="hint" style="margin-top:-6px">Part des repas contenant l'ingrédient où vous avez noté un symptôme (au moins 2 repas). C'est une piste à discuter avec votre médecin, pas un diagnostic.</p>
+  <div class="rank" id="rIng"></div>
+  <h2 class="sec">Modes de cuisson</h2>
+  <div class="rank" id="rCui"></div>
+  <h2 class="sec">Fait maison ou acheté</h2>
+  <div class="rank" id="rPrep"></div>
+  <h2 class="sec">Lieux d'achat</h2>
+  <div class="rank" id="rLieu"></div>
+  <h2 class="sec">Exporter pour le médecin</h2>
+  <p class="hint">Copiez puis collez dans Excel, Google Sheets ou un e-mail.</p>
+  <button class="btn primary" id="copy" style="flex:none;width:100%">Copier le journal (CSV)</button>
+  <pre id="csv" hidden></pre>
+</section>
+<style>
+.card{background:var(--leaf2);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{font-size:18px;margin-bottom:8px}.card p{margin:0 0 10px}
+.card .btn{width:100%;margin-top:8px}
+.fbtn{display:flex;align-items:center;justify-content:center}
+ol.steps{margin:0;padding-left:1.2em}ol.steps li{margin:4px 0}
+.msg{font-size:14px;margin-top:8px;min-height:1.2em}
+</style>
+<section class="view" id="v-set" hidden>
+  <div class="card" id="installCard">
+    <h2>Installer l'application</h2>
+    <button class="btn primary" id="installBtn" hidden>Installer sur ce téléphone</button>
+    <p id="installDone" hidden>L'application est installée sur cet appareil.</p>
+    <div id="installHelp">
+      <p><b>Android (Chrome)</b></p>
+      <ol class="steps"><li>Touchez le menu ⋮ en haut à droite.</li><li>Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil ».</li></ol>
+      <p style="margin-top:10px"><b>iPhone (Safari)</b></p>
+      <ol class="steps"><li>Touchez le bouton Partager (carré avec une flèche).</li><li>Choisissez « Sur l'écran d'accueil », puis « Ajouter ».</li></ol>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Conseils après les repas</h2>
+    <p>Collez votre clé API Anthropic. Elle reste uniquement sur ce téléphone et sert seulement à demander les conseils.</p>
+    <input type="password" id="apiKey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+    <button class="btn primary" id="keySave">Enregistrer la clé</button>
+    <button class="btn ghost" id="keyTest">Tester la clé</button>
+    <button class="btn danger" id="keyDel">Effacer la clé</button>
+    <p class="msg" id="keyMsg"></p>
+  </div>
+  <div class="card">
+    <h2>Sauvegarde</h2>
+    <p>Vos repas sont gardés sur ce téléphone. Faites une sauvegarde de temps en temps (elle contient aussi les photos) et gardez-la dans Drive ou WhatsApp.</p>
+    <button class="btn primary" id="bkSave">Télécharger une sauvegarde</button>
+    <label class="btn ghost fbtn">Restaurer une sauvegarde<input type="file" id="bkLoad" accept=".json,application/json" hidden></label>
+    <p class="msg" id="bkMsg"></p>
+  </div>
+  <div class="card">
+    <h2>Importer l'ancien journal</h2>
+    <p>Collez ici le texte copié avec « Copier le journal (CSV) » dans l'ancienne version, ou choisissez un fichier CSV.</p>
+    <textarea id="csvIn" placeholder="Date;Heure;Moment;Plat;…"></textarea>
+    <button class="btn primary" id="csvGo">Importer le texte collé</button>
+    <label class="btn ghost fbtn">Choisir un fichier CSV<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></label>
+    <p class="msg" id="csvMsg"></p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const TYPES=['Petit-déjeuner','Déjeuner','Dîner','Collation'];
+const PREP=[['moi','Moi-même'],['achete','Acheté'],['autre',"Quelqu'un d'autre"]];
+const LT=['Maquis','Restaurant','Vendeuse de rue','Cantine','Supermarché','Boulangerie','Livraison'];
+const CUI=['Frit','Braisé / grillé','Bouilli','En sauce','Vapeur','Au four','Cru','Réchauffé','Fumé'];
+const SYM=['Aucun','Douleurs / crampes','Ballonnements','Gaz bloqués','Gaz','Brûlures','Nausée','Diarrhée','Constipation','Fatigue'];
+const $=s=>document.querySelector(s),F=$('#f');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const nowD=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const guessType=t=>{const h=+t.slice(0,2);return h<11?TYPES[0]:h<16?TYPES[1]:h<18?TYPES[3]:TYPES[2]};
+let rows=[],editId=null,ing=[],sel={type:'',prep:'',lieuType:'',sym:[],cuisson:[]},flt='tous',assets=true,photo=null,sample=null,days={},local=[];
+const isMeal=r=>r.kind!=='saute';
+const hasSym=r=>(r.sym||[]).some(s=>s!=='Aucun');
+
+/* chips */
+function chips(){
+  const one=(k,list)=>{const el=F.querySelector(`[data-one=${k}]`);el.innerHTML=list.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${sel[k]===v}">${esc(l)}</button>`}).join('')};
+  one('type',TYPES);one('prep',PREP);one('lieuType',LT);
+  const many=(k,list)=>F.querySelector(`[data-many=${k}]`).innerHTML=list.map(s=>`<button type="button" class="chip" data-v="${esc(s)}" aria-pressed="${sel[k].includes(s)}">${esc(s)}</button>`).join('');
+  many('sym',SYM);many('cuisson',CUI);
+  for(const k of['achete','autre'])F.querySelector(`[data-if=${k}]`).hidden=sel.prep!==k;
+  F.querySelector('[data-if=sym]').hidden=!sel.sym.some(s=>s!=='Aucun');
+}
+F.addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  const one=b.parentElement.dataset.one,v=b.dataset.v;
+  if(one){sel[one]=sel[one]===v?'':v}
+  else{const k=b.parentElement.dataset.many;if(!k)return;
+    if(k==='sym'&&v==='Aucun')sel.sym=sel.sym.includes('Aucun')?[]:['Aucun'];
+    else{if(k==='sym')sel.sym=sel.sym.filter(s=>s!=='Aucun');sel[k]=sel[k].includes(v)?sel[k].filter(s=>s!==v):[...sel[k],v]}}
+  chips();
+});
+F.elements.int.addEventListener('input',()=>$('#intO').textContent=F.elements.int.value+'/10');
+
+/* ingredients */
+function drawIng(){
+  $('#ingTags').innerHTML=ing.map((x,i)=>`<span class="tag">${esc(x)}<button type="button" aria-label="Retirer ${esc(x)}" data-i="${i}">✕</button></span>`).join('');
+  const cnt={};rows.forEach(r=>(r.ing||[]).forEach(x=>cnt[x]=(cnt[x]||0)+1));
+  const q=$('#ingIn').value.trim().toLowerCase();
+  const s=Object.keys(cnt).filter(x=>!ing.includes(x)&&(!q||x.toLowerCase().includes(q))).sort((a,b)=>cnt[b]-cnt[a]).slice(0,10);
+  $('#ingSugg').innerHTML=s.map(x=>`<button type="button" data-s="${esc(x)}">+ ${esc(x)}</button>`).join('');
+}
+const addIng=v=>{v.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{x=x.charAt(0).toUpperCase()+x.slice(1);if(!ing.some(y=>y.toLowerCase()===x.toLowerCase()))ing.push(x)});$('#ingIn').value='';drawIng()};
+$('#ingIn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();addIng(e.target.value)}});
+$('#ingIn').addEventListener('input',drawIng);
+$('#ingIn').addEventListener('blur',e=>{if(e.target.value.trim())addIng(e.target.value)});
+$('#ingTags').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){ing.splice(+b.dataset.i,1);drawIng()}});
+$('#ingSugg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){ing.push(b.dataset.s);drawIng()}});
+
+/* photo */
+const purls={};const pUrl=id=>purls[id]||'';
+function drawPhoto(){
+  $('#ph').innerHTML=photo?`<img src="${esc(pUrl(photo))}" alt="Photo de l'assiette">`:'';
+  $('#phL').textContent=photo?'Changer la photo':'Ajouter une photo';
+  $('#phb').hidden=!assets;
+  $('#phH').textContent=photo?'':'Prenez la photo avant de manger : elle aide à se souvenir des portions.';
+  if(photo&&assets&&!$('#phRm')){const b=document.createElement('button');b.type='button';b.className='btn danger';b.id='phRm';b.textContent='Retirer';b.style.marginLeft='8px';b.onclick=()=>{photo=null;b.remove();drawPhoto()};$('#phb').after(b)}
+  if(!photo)$('#phRm')?.remove();
+}
+function shrink(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(),'image/jpeg',.82)};
+  im.onerror=()=>{URL.revokeObjectURL(u);ok(file)};im.src=u})}
+$('#phIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!assets)return;
+  $('#phL').textContent='Envoi…';
+  try{const b=await shrink(f);photo=await savePhoto(b);drawPhoto()}
+  catch(err){$('#phH').textContent=err?.message||"La photo n'a pas pu être envoyée.";$('#phL').textContent='Réessayer'}});
+
+/* form */
+function resetForm(r){
+  F.reset();editId=r?.id||null;ing=[...(r?.ing||[])];
+  sel={type:r?.type||'',prep:r?.prep||'',lieuType:r?.lieuType||'',sym:[...(r?.sym||[])],cuisson:[...(r?.cuisson||[])]};photo=r?.photo||null;
+  F.elements.d.value=r?.d||nowD();F.elements.t.value=r?.t||nowT();if(!r)sel.type=guessType(F.elements.t.value);
+  for(const k of['plat','boi','lieu','quartier','prix','par','symT','gaz','selles','stress','notes','med','medT'])F.elements[k].value=r?.[k]??'';
+  F.elements.int.value=r?.int??0;$('#intO').textContent=F.elements.int.value+'/10';
+  $('#ftitle').textContent=r?'Modifier le repas':'Nouveau repas';
+  $('#save').textContent=r?'Enregistrer les modifications':'Enregistrer le repas';
+  $('#cancel').hidden=$('#del').hidden=!r;$('#askBtn').hidden=!(r&&sample&&isMeal(r));$('#del').dataset.armed='';$('#del').textContent='Supprimer';
+  chips();drawIng();drawPhoto();
+}
+F.addEventListener('submit',async e=>{
+  e.preventDefault();if($('#ingIn').value.trim())addIng($('#ingIn').value);
+  const o={d:F.elements.d.value,t:F.elements.t.value,type:sel.type,plat:F.elements.plat.value.trim(),ing:[...ing],boi:F.elements.boi.value.trim(),prep:sel.prep,
+    lieu:sel.prep==='achete'?F.elements.lieu.value.trim():'',lieuType:sel.prep==='achete'?sel.lieuType:'',quartier:sel.prep==='achete'?F.elements.quartier.value.trim():'',prix:sel.prep==='achete'&&F.elements.prix.value?+F.elements.prix.value:null,
+    par:sel.prep==='autre'?F.elements.par.value.trim():'',sym:[...sel.sym],int:hasSym(sel)?+F.elements.int.value:0,symT:F.elements.symT.value,gaz:F.elements.gaz.value,selles:F.elements.selles.value,stress:F.elements.stress.value,notes:F.elements.notes.value.trim(),cuisson:[...sel.cuisson],photo:photo||null,med:F.elements.med.value.trim(),medT:F.elements.med.value.trim()?F.elements.medT.value:'',ts:Date.now()};
+  if(!o.plat&&!o.ing.length){F.elements.plat.focus();status('Indiquez au moins le plat ou un ingrédient.');return}
+  const id=editId||newId(),wasNew=!editId,old=rows.find(x=>x.id===editId);if(old?.conseil&&old.plat===o.plat)o.conseil=old.conseil;
+  $('#save').disabled=true;
+  try{await put(id,o);status(editId?'Repas modifié.':'Repas enregistré.');resetForm();show('log');if(wasNew)advise({id,...o})}
+  catch(err){status("Échec de l'enregistrement, réessayez.")}
+  $('#save').disabled=false;
+});
+$('#cancel').onclick=()=>{resetForm();show('log')};
+$('#del').onclick=async()=>{const b=$('#del');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirmer ?';return}
+  try{await del(editId);status('Repas supprimé.');resetForm();show('log')}catch(e){status('Suppression impossible.')}};
+
+/* stockage sur l'appareil (IndexedDB) */
+let idb=null;
+function openDB(){return new Promise((ok,ko)=>{const q=indexedDB.open('journal-repas',1);
+  q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'});if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos')};
+  q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})}
+function tx(store,modeTx,fn){return new Promise((ok,ko)=>{const t=idb.transaction(store,modeTx),st=t.objectStore(store);let out;const q=fn(st);if(q)q.onsuccess=()=>out=q.result;t.oncomplete=()=>ok(out);t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)})}
+function split(all){rows=all.filter(r=>r.kind!=='day');days={};all.filter(r=>r.kind==='day').forEach(r=>days[r.d]=r)}
+async function put(id,o){await tx('items','readwrite',st=>st.put({...o,id}));const i=local.findIndex(r=>r.id===id);if(i>=0)local[i]={...o,id};else local.push({...o,id});split(local);render()}
+async function putMany(list){await tx('items','readwrite',st=>{list.forEach(o=>st.put(o))});local=await tx('items','readonly',st=>st.getAll());split(local);render()}
+async function del(id){await tx('items','readwrite',st=>st.delete(id));local=local.filter(r=>r.id!==id);split(local);render()}
+async function savePhoto(blob){const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await tx('photos','readwrite',st=>st.put(blob,id));purls[id]=URL.createObjectURL(blob);return id}
+async function loadPhotos(){const keys=await tx('photos','readonly',st=>st.getAllKeys());for(const k of keys){const b=await tx('photos','readonly',st=>st.get(k));if(b)purls[k]=URL.createObjectURL(b)}}
+function status(m){$('#status').textContent=m}
+
+/* aujourd'hui */
+const newId=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function drawToday(){
+  const d=nowD();
+  $('#slots').innerHTML=TYPES.slice(0,3).map(t=>{
+    const m=rows.filter(r=>r.d===d&&r.type===t);const ate=m.filter(isMeal),sk=m.find(r=>!isMeal(r));
+    const st=ate.length?`<small class="ok">Mangé à ${esc(ate.map(r=>r.t).join(', '))}</small>`:sk?`<small>Pas mangé (noté à ${esc(sk.t)})</small>`:'<small>Pas encore noté</small>';
+    const act=sk&&!ate.length?`<button class="btn ghost sm" data-undo="${esc(sk.id)}">Annuler</button><button class="btn primary sm" data-ate="${t}">J'ai mangé</button>`:
+      `${ate.length?'':`<button class="btn ghost sm" data-skip="${t}">Pas mangé</button>`}<button class="btn primary sm" data-ate="${t}">${ate.length?'+ Ajouter':"J'ai mangé"}</button>`;
+    return`<div class="slot"><div><b>${t}</b>${st}</div><div class="act">${act}</div></div>`}).join('');
+  const dd=days[d]||{};
+  $('#drinks').innerHTML=[['eau','verres d\'eau'],['the','tasses de thé / tisane']].map(([k,l])=>`<div class="dr"><button data-dk="${k}" data-dv="-1" aria-label="Retirer">−</button><div style="text-align:center"><b>${dd[k]||0}</b><span>${l}</span></div><button data-dk="${k}" data-dv="1" aria-label="Ajouter">+</button></div>`).join('');
+}
+$('#slots').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ate){if(editId)resetForm();sel.type=b.dataset.ate;chips();F.elements.plat.focus();$('#ftitle').scrollIntoView({behavior:'smooth'})}
+  else if(b.dataset.skip){await put(newId(),{kind:'saute',d:nowD(),t:nowT(),type:b.dataset.skip,ts:Date.now()});status(b.dataset.skip+' noté comme sauté.')}
+  else if(b.dataset.undo){await del(b.dataset.undo)}});
+let dTimer;
+$('#drinks').addEventListener('click',e=>{const b=e.target.closest('[data-dk]');if(!b)return;const d=nowD(),k=b.dataset.dk;
+  const cur={kind:'day',d,eau:0,the:0,...(days[d]||{})};delete cur.id;cur[k]=Math.max(0,(cur[k]||0)+ +b.dataset.dv);days[d]={...cur};drawToday();
+  clearTimeout(dTimer);dTimer=setTimeout(()=>put('day-'+d,{...days[d]}).catch(()=>status("Échec de l'enregistrement.")),700)});
+
+/* conseils */
+async function advise(r){
+  if(!isMeal(r))return;
+  if(!sample){if(!local.some(x=>x.conseil)){show('log');const box=$('#adv');box.hidden=false;$('#advT').textContent='Conseils après les repas';$('#advB').textContent="Ajoutez votre clé API dans l'onglet Réglages pour recevoir des conseils après chaque repas."}return}
+  show('log');scrollTo(0,0);const box=$('#adv');box.hidden=false;
+  $('#advT').textContent=`Conseils pour votre ${(r.type||'repas').toLowerCase()} de ${r.t}`;$('#advB').textContent='Je regarde votre repas…';
+  const st={};rows.filter(isMeal).forEach(m=>(m.ing||[]).forEach(x=>{const k=x.toLowerCase();st[k]=st[k]||{l:x,n:0,s:0};st[k].n++;if(hasSym(m))st[k].s++}));
+  const flag=Object.values(st).filter(o=>o.n>=2&&o.s/o.n>=.5).map(o=>`${o.l} (${o.s}/${o.n} repas suivis de symptômes)`).join(', ')||'aucun pour le moment';
+  const dd=days[r.d]||{},sk=rows.filter(m=>m.d===r.d&&!isMeal(m)).map(m=>m.type).join(', ');
+  const meal=[`Moment : ${r.type||'?'} à ${r.t}`,`Plat : ${r.plat||'-'}`,`Ingrédients : ${(r.ing||[]).join(', ')||'-'}`,`Cuisson : ${(r.cuisson||[]).join(', ')||'-'}`,`Boissons : ${r.boi||'-'}`,
+    `Origine : ${r.prep==='moi'?'fait maison':r.prep==='achete'?'acheté'+(r.lieuType?' ('+r.lieuType+')':''):r.prep==='autre'?'préparé par quelqu\'un d\'autre':'-'}`,
+    `Symptômes notés : ${hasSym(r)?r.sym.filter(x=>x!=='Aucun').join(', ')+' ('+r.int+'/10)':(r.sym||[]).includes('Aucun')?'aucun':'pas encore notés'}`,
+    `Aujourd'hui : ${dd.eau||0} verres d'eau, ${dd.the||0} tasses de thé ou tisane${sk?', repas sautés : '+sk:''}`].join('\n');
+  const prompt=`Tu es un conseiller en hygiène alimentaire, bienveillant et prudent. Une personne vivant à Abidjan (Côte d'Ivoire) tient un journal de ses repas pour comprendre des troubles digestifs (ballonnements, gaz, crampes, transit).
+
+Repas qu'elle vient de noter :
+${meal}
+
+Ingrédients souvent suivis de symptômes dans son journal : ${flag}
+
+Donne 3 à 5 conseils courts et concrets pour CE repas, en vouvoyant. Réponds en particulier, quand c'est pertinent : vaut-il mieux prendre des fruits avant, pendant ou à distance du repas ; un thé ou une tisane après est-il une bonne idée, laquelle et après combien de temps ; crudités ou légumes cuits ; quand et combien boire d'eau ; rythme des repas si un repas a été sauté ; aliments de la liste ci-dessus à surveiller. Reste dans les conseils généraux reconnus, adaptés aux aliments locaux. Ne pose aucun diagnostic et ne recommande aucun médicament ni complément. Si les symptômes sont intenses (7/10 ou plus) ou persistants, ajoute qu'il faut en parler à un médecin.
+
+Format : uniquement des lignes commençant par « • », sans titre ni introduction, 100 mots au maximum.`;
+  try{const res=await sample(prompt);
+    const txt=(res.text||'').trim();$('#advB').textContent=txt+'\n\nConseils généraux, à confirmer avec votre médecin.';
+    if(txt){const{id,...o}=r;await put(id,{...o,conseil:txt})}}
+  catch(err){$('#advB').textContent=err?.status===401?'Votre clé API est refusée : vérifiez-la dans Réglages.':navigator.onLine?'Conseils indisponibles pour le moment : '+(err?.message||'réessayez plus tard.'):'Pas de connexion internet : les conseils reviendront une fois connecté.'}
+}
+$('#askBtn').onclick=()=>{const r=rows.find(x=>x.id===editId);if(r){resetForm();advise(r)}};
+
+/* journal */
+function render(){
+  const td=rows.filter(r=>r.d===nowD()&&isMeal(r)),dw=days[nowD()]||{};
+  $('#today').innerHTML=`<span class="pill"><b>${td.length}</b> repas aujourd'hui</span><span class="pill"><b>${dw.eau||0}</b> verres d'eau</span>`+(td.some(hasSym)?`<span class="pill">Symptômes notés aujourd'hui</span>`:'');
+  const lieux=[...new Set(rows.map(r=>r.lieu).filter(Boolean))],qs=[...new Set(rows.map(r=>r.quartier).filter(Boolean))];
+  $('#lieux').innerHTML=lieux.map(x=>`<option value="${esc(x)}">`).join('');$('#quartiers').innerHTML=qs.map(x=>`<option value="${esc(x)}">`).join('');$('#meds').innerHTML=[...new Set(rows.map(r=>r.med).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
+  drawToday();drawIng();drawLog();drawStat();
+}
+const FL=[['tous','Tous'],['sym','Avec symptômes'],['moi','Fait maison'],['achete','Acheté'],['saute','Sautés']];
+function drawLog(){
+  $('#flt').innerHTML=FL.map(([v,l])=>`<button class="chip" data-f="${v}" aria-pressed="${flt===v}">${l}</button>`).join('');
+  const q=$('#q').value.trim().toLowerCase();
+  let list=rows.filter(r=>flt==='tous'||(flt==='sym'?hasSym(r):flt==='saute'?!isMeal(r):r.prep===flt));
+  if(q)list=list.filter(r=>[r.plat,r.boi,r.lieu,r.quartier,r.notes,r.med,...(r.ing||[]),...(r.cuisson||[])].join(' ').toLowerCase().includes(q));
+  list.sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));
+  if(!list.length){$('#days').innerHTML=`<p class="empty">${rows.length?'Aucun repas ne correspond.':'Aucun repas pour le moment. Ajoutez le premier depuis l\'onglet Ajouter.'}</p>`;return}
+  const g={};list.forEach(r=>(g[r.d]=g[r.d]||[]).push(r));
+  $('#days').innerHTML=Object.keys(g).map(d=>{
+    const dt=new Date(d+'T12:00:00'),lab=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    return`<div class="day"><h3>${esc(lab.charAt(0).toUpperCase()+lab.slice(1))}<span>${g[d].filter(isMeal).length} repas${days[d]?.eau?' · '+days[d].eau+' verres d\'eau':''}${days[d]?.the?' · '+days[d].the+' thé':''}</span></h3>`+g[d].map(r=>{
+      if(!isMeal(r))return`<button class="meal" data-id="${esc(r.id)}"><span class="h">${esc(r.t)}</span><span class="p">${esc(r.type||'Repas')} sauté</span><span class="b"><span class="bd s">Pas mangé</span></span></button>`;
+      const src=r.prep==='moi'?'Fait maison':r.prep==='achete'?'Acheté'+(r.lieu?' · '+r.lieu:'')+(r.lieuType?' ('+r.lieuType+')':''):r.prep==='autre'?'Préparé par '+(r.par||'quelqu\'un'):'';
+      const s=hasSym(r)?`<span class="bd s">${esc(r.sym.filter(x=>x!=='Aucun').join(', '))}${r.int?' · '+r.int+'/10':''}${r.symT?' · '+r.symT:''}</span>`:(r.sym||[]).includes('Aucun')?'<span class="bd ok">Aucun symptôme</span>':'';
+      return`<button class="meal" data-id="${esc(r.id)}"><span class="h">${esc(r.t)}</span><span class="p">${esc(r.plat||(r.ing||[]).join(', '))}</span>
+      <span class="m">${esc([r.type,(r.cuisson||[]).join(', '),src,r.prix?r.prix+' FCFA':''].filter(Boolean).join(' · '))}</span>${r.photo?`<img class="th" loading="lazy" src="${esc(pUrl(r.photo))}" alt="">`:''}
+      <span class="b">${(r.ing||[]).map(x=>`<span class="bd">${esc(x)}</span>`).join('')}${r.boi?`<span class="bd">${esc(r.boi)}</span>`:''}${s}${r.med?`<span class="bd">Médicament : ${esc(r.med)}${r.medT?' · '+esc(r.medT):''}</span>`:''}${r.selles?`<span class="bd">Selles : ${esc(r.selles)}</span>`:''}</span></button>${r.conseil?`<details class="cs"><summary>Conseils</summary><p>${esc(r.conseil)}</p></details>`:''}`}).join('')+'</div>'}).join('');
+}
+$('#q').addEventListener('input',drawLog);
+$('#flt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;drawLog()}});
+$('#days').addEventListener('click',e=>{const b=e.target.closest('.meal');if(!b)return;const r=rows.find(x=>x.id===b.dataset.id);if(r){resetForm(r);show('add');scrollTo(0,0)}});
+
+/* analyse */
+function bars(el,items,green){el.innerHTML=items.length?items.map(([l,p,txt])=>`<div class="rk"><span>${esc(l)}</span><span class="tr${green?' g':''}"><i style="width:${Math.max(2,Math.round(p*100))}%"></i></span><em>${esc(txt)}</em></div>`).join(''):'<p class="hint">Pas encore assez de repas notés.</p>'}
+function drawStat(){
+  const ml=rows.filter(isMeal),n=ml.length,ns=ml.filter(hasSym).length,nm=ml.filter(r=>r.prep==='moi').length,nsk=rows.length-n;
+  const dv=Object.values(days).filter(x=>x.eau),avg=dv.length?(dv.reduce((a,x)=>a+x.eau,0)/dv.length).toFixed(1).replace('.',','):'—';
+  $('#kpis').innerHTML=`<div class="kpi"><b>${n}</b><span>repas notés</span></div><div class="kpi"><b>${n?Math.round(ns/n*100):0}%</b><span>suivis de symptômes</span></div><div class="kpi"><b>${nsk}</b><span>repas sautés</span></div><div class="kpi"><b>${avg}</b><span>verres d'eau par jour en moyenne</span></div>`;
+  const st={};rows.forEach(r=>(r.ing||[]).forEach(x=>{const k=x.toLowerCase();st[k]=st[k]||{l:x,n:0,s:0};st[k].n++;if(hasSym(r))st[k].s++}));
+  bars($('#rIng'),Object.values(st).filter(o=>o.n>=2).sort((a,b)=>b.s/b.n-a.s/a.n||b.n-a.n).slice(0,12).map(o=>[o.l,o.s/o.n,`${o.s}/${o.n} repas`]));
+  bars($('#rPrep'),PREP.map(([v,l])=>{const g=rows.filter(r=>r.prep===v);return[l,g.length?g.filter(hasSym).length/g.length:0,g.length?`${g.filter(hasSym).length}/${g.length} avec sympt.`:'—']}).filter(x=>x[2]!=='—'));
+  const cs={};rows.forEach(r=>(r.cuisson||[]).forEach(x=>{cs[x]=cs[x]||{n:0,s:0};cs[x].n++;if(hasSym(r))cs[x].s++}));
+  bars($('#rCui'),Object.entries(cs).sort((a,b)=>b[1].s/b[1].n-a[1].s/a[1].n).map(([l,o])=>[l,o.s/o.n,`${o.s}/${o.n} repas`]));
+  const lc={};rows.filter(r=>r.lieu).forEach(r=>{lc[r.lieu]=lc[r.lieu]||{n:0,s:0};lc[r.lieu].n++;if(hasSym(r))lc[r.lieu].s++});
+  const mx=Math.max(1,...Object.values(lc).map(o=>o.n));
+  bars($('#rLieu'),Object.entries(lc).sort((a,b)=>b[1].n-a[1].n).slice(0,10).map(([l,o])=>[l,o.n/mx,`${o.n}× · ${o.s} sympt.`]),true);
+}
+const COLS=[['d','Date'],['t','Heure'],['type','Moment'],['plat','Plat'],['ing','Ingrédients'],['boi','Boissons'],['cuisson','Cuisson'],['prep','Préparé par'],['par','Par qui'],['lieu','Lieu d\'achat'],['lieuType','Type de lieu'],['quartier','Quartier'],['prix','Prix FCFA'],['sym','Symptômes'],['int','Intensité /10'],['symT','Heure symptômes'],['gaz','Gaz évacués'],['med','Médicaments'],['medT','Heure médicament'],['selles','Selles'],['stress','Stress'],['notes','Remarques']];
+function csv(){const c=v=>{v=Array.isArray(v)?v.join(' + '):v??'';v=String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const pl={moi:'Moi-même',achete:'Acheté',autre:'Autre personne'};
+  return[COLS.map(x=>x[1]).join(';'),...[...rows].sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)).map(r=>COLS.map(([k])=>c(k==='plat'&&!isMeal(r)?'Repas sauté':k==='prep'?pl[r.prep]||'':r[k])).join(';'))].join('\n')}
+$('#copy').onclick=async()=>{const t=csv(),p=$('#csv');p.textContent=t;p.hidden=false;
+  try{await navigator.clipboard.writeText(t);$('#copy').textContent='Copié ✓'}catch(e){$('#copy').textContent='Sélectionnez le texte ci-dessous pour copier'}
+  setTimeout(()=>$('#copy').textContent='Copier le journal (CSV)',2500)};
+
+/* nav */
+function show(v){for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-selected',b.dataset.v===v);for(const s of['add','log','stat','set'])$('#v-'+s).hidden=s!==v}
+document.querySelector('[role=tablist]').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(b.dataset.v)});
+
+resetForm();render();
+
+/* connect */
+/* conseils via l'API Anthropic */
+const KK='journal-repas-cle';
+const getKey=()=>{try{return localStorage.getItem(KK)||''}catch(e){return''}};
+async function askApi(prompt){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:500,messages:[{role:'user',content:prompt}]})});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok){const e=new Error(j?.error?.message||('Erreur '+res.status));e.status=res.status;throw e}
+  return{text:(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('')}}
+const setSample=()=>{sample=getKey()?(p=>askApi(p)):null};
+const km=t=>$('#keyMsg').textContent=t;
+$('#apiKey').value=getKey()?'••••••••••••':'';
+$('#keySave').onclick=()=>{const v=$('#apiKey').value.trim();if(!v||v.startsWith('•'))return km('Collez votre clé dans le champ.');try{localStorage.setItem(KK,v)}catch(e){return km("Impossible d'enregistrer la clé sur cet appareil.")}$('#apiKey').value='••••••••••••';setSample();km('Clé enregistrée. Les conseils s\'afficheront après chaque repas.')};
+$('#keyDel').onclick=()=>{try{localStorage.removeItem(KK)}catch(e){}$('#apiKey').value='';setSample();km('Clé effacée.')};
+$('#keyTest').onclick=async()=>{if(!getKey())return km("Enregistrez d'abord une clé.");km('Test en cours…');try{await askApi('Réponds seulement : OK');km('La clé fonctionne.')}catch(e){km(e.status===401?'Clé refusée : vérifiez-la.':e.message||'Pas de connexion internet.')}};
+setSample();
+
+/* sauvegarde et import */
+const bm=t=>$('#bkMsg').textContent=t,cm=t=>$('#csvMsg').textContent=t;
+const toData=b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)});
+$('#bkSave').onclick=async()=>{bm('Préparation…');try{
+  const keys=await tx('photos','readonly',st=>st.getAllKeys()),photos={};
+  for(const k of keys){const b=await tx('photos','readonly',st=>st.get(k));if(b)photos[k]=await toData(b)}
+  const blob=new Blob([JSON.stringify({app:'journal-repas',version:1,date:new Date().toISOString(),items:local,photos})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Sauvegarde_journal_repas_'+nowD()+'.json';document.body.appendChild(a);a.click();a.remove();
+  bm(`Sauvegarde prête (${local.length} éléments, ${keys.length} photos).`)}catch(e){bm('La sauvegarde a échoué.')}};
+$('#bkLoad').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;bm('Restauration…');try{
+  const j=JSON.parse(await f.text());if(!Array.isArray(j.items))throw 0;
+  for(const[k,v]of Object.entries(j.photos||{})){const b=await (await fetch(v)).blob();await tx('photos','readwrite',st=>st.put(b,k));purls[k]=URL.createObjectURL(b)}
+  await putMany(j.items.filter(o=>o&&o.id));bm(`${j.items.length} éléments restaurés.`)}catch(err){bm("Ce fichier n'est pas une sauvegarde valide.")}});
+function parseCSV(t){const out=[];let row=[],v='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
+  else if(c==='"')q=true;else if(c===';'){row.push(v);v=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(v);out.push(row);row=[];v=''}else v+=c}
+  if(v||row.length){row.push(v);out.push(row)}return out.filter(r=>r.some(x=>x.trim()))}
+async function importCSV(t){
+  const rs=parseCSV(t.trim());if(rs.length<2)return cm('Aucune ligne à importer.');
+  const head=rs[0].map(h=>h.trim()),idx=l=>head.indexOf(l),g=(r,l)=>{const i=idx(l);return i<0?'':(r[i]||'').trim()};
+  if(idx('Date')<0||idx('Heure')<0)return cm("Ce texte ne ressemble pas à l'export du journal.");
+  const lst=v=>v?v.split(' + ').map(x=>x.trim()).filter(Boolean):[];
+  const pm={'Moi-même':'moi','Acheté':'achete','Autre personne':'autre'};
+  const seen=new Set(local.map(r=>r.d+'|'+r.t+'|'+(r.plat||'')));let n=0;const list=[];
+  rs.slice(1).forEach((r,k)=>{const d=g(r,'Date'),t=g(r,'Heure');if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;const plat=g(r,'Plat');
+    if(seen.has(d+'|'+t+'|'+plat))return;n++;
+    if(plat==='Repas sauté'){list.push({id:'i'+Date.now().toString(36)+k,kind:'saute',d,t,type:g(r,'Moment'),ts:Date.now()});return}
+    const prix=g(r,'Prix FCFA');
+    list.push({id:'i'+Date.now().toString(36)+k,d,t,type:g(r,'Moment'),plat,ing:lst(g(r,'Ingrédients')),boi:g(r,'Boissons'),cuisson:lst(g(r,'Cuisson')),prep:pm[g(r,'Préparé par')]||'',
+      par:g(r,'Par qui'),lieu:g(r,"Lieu d'achat"),lieuType:g(r,'Type de lieu'),quartier:g(r,'Quartier'),prix:prix?+prix:null,sym:lst(g(r,'Symptômes')),int:+g(r,'Intensité /10')||0,
+      symT:g(r,'Heure symptômes'),med:g(r,'Médicaments'),medT:g(r,'Heure médicament'),gaz:g(r,'Gaz évacués'),selles:g(r,'Selles'),stress:g(r,'Stress'),notes:g(r,'Remarques'),photo:null,ts:Date.now()})});
+  if(!list.length)return cm('Rien de nouveau à importer (ces repas sont déjà dans le journal).');
+  await putMany(list);cm(`${n} repas importés.`);$('#csvIn').value=''}
+$('#csvGo').onclick=()=>importCSV($('#csvIn').value).catch(()=>cm("L'import a échoué."));
+$('#csvFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importCSV(await f.text()).catch(()=>cm("L'import a échoué."))});
+
+/* installation */
+let deferred=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(standalone){$('#installHelp').hidden=true;$('#installDone').hidden=false}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false});
+$('#installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#installBtn').hidden=true};
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* démarrage */
+(async()=>{
+  try{idb=await openDB();local=await tx('items','readonly',st=>st.getAll());
+    try{if(navigator.storage?.persist)await navigator.storage.persist()}catch(e){}
+    await loadPhotos();split(local);status('Vos repas sont gardés sur ce téléphone. Pensez à faire une sauvegarde de temps en temps (onglet Réglages).');render();drawPhoto()}
+  catch(e){status("Impossible d'ouvrir le stockage de ce navigateur. Évitez le mode navigation privée.")}
+})();
+}
+</script>
+</body>
+</html>
