@@ -100,14 +100,31 @@ textarea{min-height:76px;resize:vertical}
 @media(max-width:520px){.drinks{grid-template-columns:minmax(0,1fr)}.cs{margin-left:0}}
 .ph img{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin-bottom:10px}
 .phb{display:inline-flex;align-items:center;justify-content:center}
+.lst{display:grid;gap:8px;margin-bottom:8px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9.5em) 44px;gap:6px;align-items:center}
+.li.m{grid-template-columns:minmax(0,1fr) 7.2em 44px}
+.li .x{width:44px;height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;color:var(--mute)}
+.add{display:flex;gap:6px}.add input{flex:1}.add .btn{min-height:46px;padding:0 16px}
+.sleep{background:var(--leaf2);border-radius:12px;padding:12px;margin-top:10px}
+.sleep .row{gap:8px}.sleep b{font-family:Sora,sans-serif}
+.sleep .dur{font:800 22px Sora,sans-serif;margin-left:6px}
 .meal .th{grid-column:2;width:100%;max-width:260px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-top:6px}
-@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}.sleep .row{grid-template-columns:repeat(2,minmax(0,1fr))}.li{grid-template-columns:minmax(0,1fr) minmax(0,7.5em) 44px}}
 </style>
 <main class="wrap">
 <section class="view" id="v-add">
   <h2 class="sec" style="border:0;margin-top:0;padding-top:0">Aujourd'hui</h2>
   <div id="slots"></div>
   <div class="drinks" id="drinks"></div>
+  <p class="hint" id="drinkH"></p>
+  <div class="sleep" id="sleep">
+    <b>Sommeil de la nuit dernière</b><span class="dur" id="sDur"></span>
+    <div class="row" style="margin-top:10px">
+      <label><span class="lab">Couchée à</span><input type="time" id="sCou"></label>
+      <label><span class="lab">Levée à</span><input type="time" id="sLev"></label>
+    </div>
+    <div class="chips" id="sQual" style="margin-top:10px"></div>
+  </div>
   <form id="f" autocomplete="off">
     <h2 class="sec" id="ftitle">Nouveau repas</h2>
     <div class="row">
@@ -115,14 +132,18 @@ textarea{min-height:76px;resize:vertical}
       <label><span class="lab">Heure de prise</span><input type="time" name="t" required></label>
     </div>
     <fieldset style="margin-top:20px"><legend>Moment</legend><div class="chips" data-one="type"></div></fieldset>
-    <label><span class="lab">Plat</span><input type="text" name="plat" placeholder="ex. attiéké poisson braisé"></label>
-    <fieldset style="margin-top:20px"><legend>Ingrédients</legend>
-      <input type="text" id="ingIn" placeholder="Tapez un ingrédient puis Entrée">
+    <fieldset><legend>Ce que j'ai mangé</legend>
+      <div class="lst" id="items"></div>
+      <button type="button" class="btn ghost sm" id="addItem">+ Ajouter un aliment</button>
+      <p class="hint">Un aliment par ligne, avec sa cuisson : par exemple « Igname » bouillie, puis « Mayonnaise ».</p>
+      <datalist id="platsL"></datalist>
+    </fieldset>
+    <fieldset style="margin-top:20px"><legend>Ingrédients (facultatif)</legend>
+      <div class="add"><input type="text" id="ingIn" placeholder="ex. oignon" enterkeyhint="done"><button type="button" class="btn ghost" id="ingAdd">Ajouter</button></div>
       <div class="tags" id="ingTags"></div>
       <div class="sugg" id="ingSugg"></div>
     </fieldset>
     <label><span class="lab">Boissons</span><input type="text" name="boi" placeholder="ex. eau, bissap, café"></label>
-    <fieldset style="margin-top:20px"><legend>Mode de cuisson</legend><div class="chips" data-many="cuisson"></div></fieldset>
     <fieldset><legend>Photo de l'assiette</legend>
       <div class="ph" id="ph"></div>
       <label class="btn ghost phb" id="phb"><input type="file" accept="image/*" id="phIn" hidden><span id="phL">Ajouter une photo</span></label>
@@ -147,6 +168,7 @@ textarea{min-height:76px;resize:vertical}
 
     <h2 class="sec">Ressenti après le repas</h2>
     <fieldset><legend>Symptômes</legend><div class="chips" data-many="sym"></div></fieldset>
+    <div data-if="symA" hidden style="margin-bottom:14px"><label><span class="lab">Autre symptôme : précisez</span><input type="text" name="symAutre" placeholder="ex. maux de tête, hoquet"></label></div>
     <div data-if="sym" hidden>
       <label class="lab" for="int">Intensité</label>
       <div class="range"><input type="range" id="int" name="int" min="0" max="10" value="0"><output id="intO">0/10</output></div>
@@ -156,16 +178,15 @@ textarea{min-height:76px;resize:vertical}
       </div>
     </div>
     <h2 class="sec">Médicaments et compléments</h2>
-    <div class="row">
-      <label><span class="lab">Pris avec ou autour de ce repas</span><input type="text" name="med" list="meds" placeholder="ex. nom du médicament, dose"></label>
-      <label><span class="lab">Heure de prise</span><input type="time" name="medT"></label>
-    </div>
+    <div class="lst" id="medL"></div>
+    <button type="button" class="btn ghost sm" id="addMed">+ Ajouter un médicament</button>
+    <p class="hint">Un médicament par ligne, avec l'heure de prise.</p>
     <datalist id="meds"></datalist>
     <div class="row" style="margin-top:20px">
       <label><span class="lab">Selles</span><select name="selles"><option value="">—</option><option>Non</option><option>Oui, normales</option><option>Oui, dures</option><option>Oui, molles</option><option>Oui, liquides</option></select></label>
       <label><span class="lab">Stress du jour</span><select name="stress"><option value="">—</option><option>Calme</option><option>Moyen</option><option>Élevé</option></select></label>
     </div>
-    <label style="display:block;margin-top:20px"><span class="lab">Remarques</span><textarea name="notes" placeholder="Mangé vite, sommeil, règles, sport…"></textarea></label>
+    <label style="display:block;margin-top:20px"><span class="lab">Remarques</span><textarea name="notes" placeholder="Mangé vite, règles, sport…"></textarea></label>
     <p class="hint">Vous pouvez enregistrer tout de suite et compléter le ressenti plus tard depuis le Journal.</p>
     <div class="bar">
       <button type="button" class="btn ghost" id="cancel" hidden>Annuler</button>
@@ -213,9 +234,12 @@ pre{background:var(--leaf2);border-radius:10px;padding:12px;font-size:12px;max-h
 </style>
 <section class="view" id="v-stat" hidden>
   <div class="kpis" id="kpis"></div>
-  <h2 class="sec">Ingrédients le plus souvent suivis de symptômes</h2>
+  <h2 class="sec">Aliments le plus souvent suivis de symptômes</h2>
   <p class="hint" style="margin-top:-6px">Part des repas contenant l'ingrédient où vous avez noté un symptôme (au moins 2 repas). C'est une piste à discuter avec votre médecin, pas un diagnostic.</p>
   <div class="rank" id="rIng"></div>
+  <h2 class="sec">Sommeil et symptômes</h2>
+  <p class="hint" style="margin-top:-6px">Part des repas suivis de symptômes selon la durée de la nuit précédente.</p>
+  <div class="rank" id="rSleep"></div>
   <h2 class="sec">Modes de cuisson</h2>
   <div class="rank" id="rCui"></div>
   <h2 class="sec">Fait maison ou acheté</h2>
@@ -257,9 +281,15 @@ ol.steps{margin:0;padding-left:1.2em}ol.steps li{margin:4px 0}
     <p class="msg" id="keyMsg"></p>
   </div>
   <div class="card">
+    <h2>Taille de mon verre d'eau</h2>
+    <p>Un verre ordinaire contient environ 250 mL. Choisissez la taille du vôtre pour que le total en litres soit juste.</p>
+    <div class="chips" id="glass"></div>
+  </div>
+  <div class="card">
     <h2>Sauvegarde</h2>
-    <p>Vos repas sont gardés sur ce téléphone. Faites une sauvegarde de temps en temps (elle contient aussi les photos) et gardez-la dans Drive ou WhatsApp.</p>
-    <button class="btn primary" id="bkSave">Télécharger une sauvegarde</button>
+    <p>Vos repas sont gardés sur ce téléphone. Faites une sauvegarde chaque semaine (elle contient aussi les photos) et envoyez-la dans Google Drive.</p>
+    <button class="btn primary" id="bkShare">Sauvegarder vers Google Drive, WhatsApp…</button>
+    <button class="btn ghost" id="bkSave">Télécharger le fichier de sauvegarde</button>
     <label class="btn ghost fbtn">Restaurer une sauvegarde<input type="file" id="bkLoad" accept=".json,application/json" hidden></label>
     <p class="msg" id="bkMsg"></p>
   </div>
@@ -271,32 +301,45 @@ ol.steps{margin:0;padding-left:1.2em}ol.steps li{margin:4px 0}
     <label class="btn ghost fbtn">Choisir un fichier CSV<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></label>
     <p class="msg" id="csvMsg"></p>
   </div>
+  <p class="hint" style="text-align:center">Version 1.1, 12 décembre 2026. Les mises à jour s'installent toutes seules à l'ouverture, avec internet.</p>
 </section>
 </main>
 
 <script>
 {
-const TYPES=['Petit-déjeuner','Déjeuner','Dîner','Collation'];
+const TYPES=['Petit-déjeuner','Déjeuner','Dîner','Grignotage / collation'];
+const isSnack=t=>t===TYPES[3]||t==='Collation';
 const PREP=[['moi','Moi-même'],['achete','Acheté'],['autre',"Quelqu'un d'autre"]];
 const LT=['Maquis','Restaurant','Vendeuse de rue','Cantine','Supermarché','Boulangerie','Livraison'];
 const CUI=['Frit','Braisé / grillé','Bouilli','En sauce','Vapeur','Au four','Cru','Réchauffé','Fumé'];
-const SYM=['Aucun','Douleurs / crampes','Ballonnements','Gaz bloqués','Gaz','Brûlures','Nausée','Diarrhée','Constipation','Fatigue'];
+const SYM=['Aucun','Douleurs / crampes','Ballonnements','Gaz bloqués','Gaz','Brûlures','Nausée','Diarrhée','Constipation','Fatigue','Autre'];
+const QUAL=['Bonne','Moyenne','Mauvaise'];
 const $=s=>document.querySelector(s),F=$('#f');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const nowD=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 const guessType=t=>{const h=+t.slice(0,2);return h<11?TYPES[0]:h<16?TYPES[1]:h<18?TYPES[3]:TYPES[2]};
-let rows=[],editId=null,ing=[],sel={type:'',prep:'',lieuType:'',sym:[],cuisson:[]},flt='tous',assets=true,photo=null,sample=null,days={},local=[];
+let rows=[],editId=null,ing=[],items=[],meds=[],sel={type:'',prep:'',lieuType:'',sym:[],cuisson:[]},flt='tous',assets=true,photo=null,sample=null,days={},local=[];
 const isMeal=r=>r.kind!=='saute';
 const hasSym=r=>(r.sym||[]).some(s=>s!=='Aucun');
+const itemTxt=i=>i.n+(i.c?' ('+i.c.toLowerCase()+')':'');
+const mealLabel=r=>r.items?.length?r.items.map(itemTxt).join(' + '):(r.plat||(r.ing||[]).join(', '));
+const symTxt=r=>(r.sym||[]).filter(x=>x!=='Aucun').map(x=>x==='Autre'&&r.symAutre?r.symAutre:x).join(', ');
+const medTxt=r=>r.meds?.length?r.meds.map(m=>m.n+(m.h?' à '+m.h:'')).join(', '):(r.med?r.med+(r.medT?' à '+r.medT:''):'');
+const foods=r=>{const seen=new Set();return[...(r.items||[]).map(i=>i.n),...(r.ing||[])].filter(x=>{const k=x.toLowerCase();if(!x||seen.has(k))return false;seen.add(k);return true})};
+const glassMl=()=>{try{return+localStorage.getItem('journal-repas-verre')||250}catch(e){return 250}};
+const liters=n=>(n*glassMl()/1000).toFixed(2).replace(/0$/,'').replace('.',',');
+const durMin=(a,b)=>{if(!a||!b)return null;const m=(+b.slice(0,2)*60+ +b.slice(3))-(+a.slice(0,2)*60+ +a.slice(3));return(m+1440)%1440};
+const hm=m=>m==null?'':Math.floor(m/60)+' h '+pad(m%60);
 
 /* chips */
 function chips(){
   const one=(k,list)=>{const el=F.querySelector(`[data-one=${k}]`);el.innerHTML=list.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${sel[k]===v}">${esc(l)}</button>`}).join('')};
   one('type',TYPES);one('prep',PREP);one('lieuType',LT);
   const many=(k,list)=>F.querySelector(`[data-many=${k}]`).innerHTML=list.map(s=>`<button type="button" class="chip" data-v="${esc(s)}" aria-pressed="${sel[k].includes(s)}">${esc(s)}</button>`).join('');
-  many('sym',SYM);many('cuisson',CUI);
+  many('sym',SYM);
+  F.querySelector('[data-if=symA]').hidden=!sel.sym.includes('Autre');
   for(const k of['achete','autre'])F.querySelector(`[data-if=${k}]`).hidden=sel.prep!==k;
   F.querySelector('[data-if=sym]').hidden=!sel.sym.some(s=>s!=='Aucun');
 }
@@ -319,12 +362,33 @@ function drawIng(){
   const s=Object.keys(cnt).filter(x=>!ing.includes(x)&&(!q||x.toLowerCase().includes(q))).sort((a,b)=>cnt[b]-cnt[a]).slice(0,10);
   $('#ingSugg').innerHTML=s.map(x=>`<button type="button" data-s="${esc(x)}">+ ${esc(x)}</button>`).join('');
 }
-const addIng=v=>{v.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{x=x.charAt(0).toUpperCase()+x.slice(1);if(!ing.some(y=>y.toLowerCase()===x.toLowerCase()))ing.push(x)});$('#ingIn').value='';drawIng()};
+const addIng=v=>{v.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{x=x.charAt(0).toUpperCase()+x.slice(1);if(!ing.some(y=>y.toLowerCase()===x.toLowerCase()))ing.push(x)});$('#ingIn').value='';drawIng()};
 $('#ingIn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();addIng(e.target.value)}});
-$('#ingIn').addEventListener('input',drawIng);
-$('#ingIn').addEventListener('blur',e=>{if(e.target.value.trim())addIng(e.target.value)});
+$('#ingIn').addEventListener('input',e=>{if(/[,;\n]/.test(e.target.value))addIng(e.target.value);else drawIng()});
+$('#ingAdd').onclick=()=>{addIng($('#ingIn').value);$('#ingIn').focus()};
+
 $('#ingTags').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){ing.splice(+b.dataset.i,1);drawIng()}});
 $('#ingSugg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){ing.push(b.dataset.s);drawIng()}});
+
+/* listes : aliments et médicaments */
+function drawItems(){
+  $('#items').innerHTML=items.map((it,i)=>`<div class="li"><input type="text" list="platsL" data-l="items" data-i="${i}" data-f="n" value="${esc(it.n)}" placeholder="${i?'ex. mayonnaise':'ex. igname'}" aria-label="Aliment ${i+1}">
+    <select data-l="items" data-i="${i}" data-f="c" aria-label="Cuisson"><option value="">Cuisson…</option>${CUI.map(c=>`<option${c===it.c?' selected':''}>${esc(c)}</option>`).join('')}</select>
+    <button type="button" class="x" data-rm="items" data-i="${i}" aria-label="Retirer">✕</button></div>`).join('');
+}
+function drawMeds(){
+  $('#medL').innerHTML=meds.map((m,i)=>`<div class="li m"><input type="text" list="meds" data-l="meds" data-i="${i}" data-f="n" value="${esc(m.n)}" placeholder="Nom et dose" aria-label="Médicament ${i+1}">
+    <input type="time" data-l="meds" data-i="${i}" data-f="h" value="${esc(m.h)}" aria-label="Heure de prise">
+    <button type="button" class="x" data-rm="meds" data-i="${i}" aria-label="Retirer">✕</button></div>`).join('');
+}
+const L={items:()=>items,meds:()=>meds};
+F.addEventListener('input',e=>{const t=e.target;if(!t.dataset.l)return;L[t.dataset.l]()[+t.dataset.i][t.dataset.f]=t.value});
+F.addEventListener('change',e=>{const t=e.target;if(!t.dataset.l)return;L[t.dataset.l]()[+t.dataset.i][t.dataset.f]=t.value});
+F.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const a=L[b.dataset.rm]();a.splice(+b.dataset.i,1);
+  if(b.dataset.rm==='items'){if(!items.length)items.push({n:'',c:''});drawItems()}else drawMeds()});
+$('#addItem').onclick=()=>{items.push({n:'',c:''});drawItems();$('#items').lastElementChild.querySelector('input').focus()};
+$('#addMed').onclick=()=>{meds.push({n:'',h:nowT()});drawMeds();$('#medL').lastElementChild.querySelector('input').focus()};
+const firstItem=()=>$('#items input');
 
 /* photo */
 const purls={};const pUrl=id=>purls[id]||'';
@@ -348,21 +412,24 @@ $('#phIn').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
 /* form */
 function resetForm(r){
   F.reset();editId=r?.id||null;ing=[...(r?.ing||[])];
+  items=r?.items?.length?r.items.map(i=>({...i})):r?.plat?[{n:r.plat,c:(r.cuisson||[])[0]||''}]:[{n:'',c:''}];
+  meds=r?.meds?.length?r.meds.map(m=>({...m})):r?.med?[{n:r.med,h:r.medT||''}]:[];
   sel={type:r?.type||'',prep:r?.prep||'',lieuType:r?.lieuType||'',sym:[...(r?.sym||[])],cuisson:[...(r?.cuisson||[])]};photo=r?.photo||null;
   F.elements.d.value=r?.d||nowD();F.elements.t.value=r?.t||nowT();if(!r)sel.type=guessType(F.elements.t.value);
-  for(const k of['plat','boi','lieu','quartier','prix','par','symT','gaz','selles','stress','notes','med','medT'])F.elements[k].value=r?.[k]??'';
+  for(const k of['boi','lieu','quartier','prix','par','symT','gaz','selles','stress','notes','symAutre'])F.elements[k].value=r?.[k]??'';
   F.elements.int.value=r?.int??0;$('#intO').textContent=F.elements.int.value+'/10';
   $('#ftitle').textContent=r?'Modifier le repas':'Nouveau repas';
   $('#save').textContent=r?'Enregistrer les modifications':'Enregistrer le repas';
   $('#cancel').hidden=$('#del').hidden=!r;$('#askBtn').hidden=!(r&&sample&&isMeal(r));$('#del').dataset.armed='';$('#del').textContent='Supprimer';
-  chips();drawIng();drawPhoto();
+  chips();drawIng();drawPhoto();drawItems();drawMeds();
 }
 F.addEventListener('submit',async e=>{
   e.preventDefault();if($('#ingIn').value.trim())addIng($('#ingIn').value);
-  const o={d:F.elements.d.value,t:F.elements.t.value,type:sel.type,plat:F.elements.plat.value.trim(),ing:[...ing],boi:F.elements.boi.value.trim(),prep:sel.prep,
+  const its=items.map(i=>({n:i.n.trim(),c:i.c||''})).filter(i=>i.n),mds=meds.map(m=>({n:m.n.trim(),h:m.h||''})).filter(m=>m.n);
+  const o={d:F.elements.d.value,t:F.elements.t.value,type:sel.type,items:its,plat:its.map(i=>i.n).join(' + '),ing:[...ing],boi:F.elements.boi.value.trim(),prep:sel.prep,
     lieu:sel.prep==='achete'?F.elements.lieu.value.trim():'',lieuType:sel.prep==='achete'?sel.lieuType:'',quartier:sel.prep==='achete'?F.elements.quartier.value.trim():'',prix:sel.prep==='achete'&&F.elements.prix.value?+F.elements.prix.value:null,
-    par:sel.prep==='autre'?F.elements.par.value.trim():'',sym:[...sel.sym],int:hasSym(sel)?+F.elements.int.value:0,symT:F.elements.symT.value,gaz:F.elements.gaz.value,selles:F.elements.selles.value,stress:F.elements.stress.value,notes:F.elements.notes.value.trim(),cuisson:[...sel.cuisson],photo:photo||null,med:F.elements.med.value.trim(),medT:F.elements.med.value.trim()?F.elements.medT.value:'',ts:Date.now()};
-  if(!o.plat&&!o.ing.length){F.elements.plat.focus();status('Indiquez au moins le plat ou un ingrédient.');return}
+    par:sel.prep==='autre'?F.elements.par.value.trim():'',sym:[...sel.sym],int:hasSym(sel)?+F.elements.int.value:0,symT:F.elements.symT.value,gaz:F.elements.gaz.value,selles:F.elements.selles.value,stress:F.elements.stress.value,notes:F.elements.notes.value.trim(),cuisson:[...new Set(its.map(i=>i.c).filter(Boolean))],photo:photo||null,meds:mds,med:mds.map(m=>m.n).join(', '),medT:mds[0]?.h||'',symAutre:sel.sym.includes('Autre')?F.elements.symAutre.value.trim():'',ts:Date.now()};
+  if(!o.plat&&!o.ing.length){firstItem()?.focus();status('Indiquez au moins un aliment.');return}
   const id=editId||newId(),wasNew=!editId,old=rows.find(x=>x.id===editId);if(old?.conseil&&old.plat===o.plat)o.conseil=old.conseil;
   $('#save').disabled=true;
   try{await put(id,o);status(editId?'Repas modifié.':'Repas enregistré.');resetForm();show('log');if(wasNew)advise({id,...o})}
@@ -391,23 +458,33 @@ function status(m){$('#status').textContent=m}
 const newId=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function drawToday(){
   const d=nowD();
+  const sn=rows.filter(r=>r.d===d&&isSnack(r.type)&&isMeal(r));
+  const snack=`<div class="slot"><div><b>Grignotage</b>${sn.length?`<small class="ok">${sn.length} fois : ${esc(sn.map(r=>r.t).join(', '))}</small>`:'<small>Rien noté</small>'}</div><div class="act"><button class="btn primary sm" data-ate="${TYPES[3]}">+ Ajouter</button></div></div>`;
   $('#slots').innerHTML=TYPES.slice(0,3).map(t=>{
     const m=rows.filter(r=>r.d===d&&r.type===t);const ate=m.filter(isMeal),sk=m.find(r=>!isMeal(r));
     const st=ate.length?`<small class="ok">Mangé à ${esc(ate.map(r=>r.t).join(', '))}</small>`:sk?`<small>Pas mangé (noté à ${esc(sk.t)})</small>`:'<small>Pas encore noté</small>';
     const act=sk&&!ate.length?`<button class="btn ghost sm" data-undo="${esc(sk.id)}">Annuler</button><button class="btn primary sm" data-ate="${t}">J'ai mangé</button>`:
       `${ate.length?'':`<button class="btn ghost sm" data-skip="${t}">Pas mangé</button>`}<button class="btn primary sm" data-ate="${t}">${ate.length?'+ Ajouter':"J'ai mangé"}</button>`;
-    return`<div class="slot"><div><b>${t}</b>${st}</div><div class="act">${act}</div></div>`}).join('');
+    return`<div class="slot"><div><b>${t}</b>${st}</div><div class="act">${act}</div></div>`}).join('')+snack;
   const dd=days[d]||{};
-  $('#drinks').innerHTML=[['eau','verres d\'eau'],['the','tasses de thé / tisane']].map(([k,l])=>`<div class="dr"><button data-dk="${k}" data-dv="-1" aria-label="Retirer">−</button><div style="text-align:center"><b>${dd[k]||0}</b><span>${l}</span></div><button data-dk="${k}" data-dv="1" aria-label="Ajouter">+</button></div>`).join('');
+  $('#drinkH').textContent=`Verre de ${glassMl()} mL. Repère courant : 1,5 à 2 L de boissons par jour, un peu plus quand il fait chaud.`;
+  if(document.activeElement!==$('#sCou'))$('#sCou').value=dd.coucher||'';if(document.activeElement!==$('#sLev'))$('#sLev').value=dd.lever||'';
+  $('#sDur').textContent=hm(durMin(dd.coucher,dd.lever));
+  $('#sQual').innerHTML=QUAL.map(q=>`<button type="button" class="chip" data-q="${q}" aria-pressed="${dd.qualite===q}">Nuit ${q.toLowerCase()}</button>`).join('');
+  $('#drinks').innerHTML=[['eau',`verres d'eau = ${liters(dd.eau||0)} L`],['the','tasses de thé / tisane']].map(([k,l])=>`<div class="dr"><button data-dk="${k}" data-dv="-1" aria-label="Retirer">−</button><div style="text-align:center"><b>${dd[k]||0}</b><span>${l}</span></div><button data-dk="${k}" data-dv="1" aria-label="Ajouter">+</button></div>`).join('');
 }
 $('#slots').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ate){if(editId)resetForm();sel.type=b.dataset.ate;chips();F.elements.plat.focus();$('#ftitle').scrollIntoView({behavior:'smooth'})}
+  if(b.dataset.ate){if(editId)resetForm();sel.type=b.dataset.ate;chips();firstItem()?.focus();$('#ftitle').scrollIntoView({behavior:'smooth'})}
   else if(b.dataset.skip){await put(newId(),{kind:'saute',d:nowD(),t:nowT(),type:b.dataset.skip,ts:Date.now()});status(b.dataset.skip+' noté comme sauté.')}
   else if(b.dataset.undo){await del(b.dataset.undo)}});
 let dTimer;
+function saveDay(patch){const d=nowD();const cur={kind:'day',d,eau:0,the:0,...(days[d]||{}),...patch};delete cur.id;days[d]=cur;drawToday();
+  clearTimeout(dTimer);dTimer=setTimeout(()=>put('day-'+d,{...days[d]}).catch(()=>status("Échec de l'enregistrement.")),700)}
+$('#sCou').addEventListener('change',e=>saveDay({coucher:e.target.value}));
+$('#sLev').addEventListener('change',e=>saveDay({lever:e.target.value}));
+$('#sQual').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)saveDay({qualite:(days[nowD()]||{}).qualite===b.dataset.q?'':b.dataset.q})});
 $('#drinks').addEventListener('click',e=>{const b=e.target.closest('[data-dk]');if(!b)return;const d=nowD(),k=b.dataset.dk;
-  const cur={kind:'day',d,eau:0,the:0,...(days[d]||{})};delete cur.id;cur[k]=Math.max(0,(cur[k]||0)+ +b.dataset.dv);days[d]={...cur};drawToday();
-  clearTimeout(dTimer);dTimer=setTimeout(()=>put('day-'+d,{...days[d]}).catch(()=>status("Échec de l'enregistrement.")),700)});
+  saveDay({[k]:Math.max(0,((days[d]||{})[k]||0)+ +b.dataset.dv)})});
 
 /* conseils */
 async function advise(r){
@@ -415,13 +492,13 @@ async function advise(r){
   if(!sample){if(!local.some(x=>x.conseil)){show('log');const box=$('#adv');box.hidden=false;$('#advT').textContent='Conseils après les repas';$('#advB').textContent="Ajoutez votre clé API dans l'onglet Réglages pour recevoir des conseils après chaque repas."}return}
   show('log');scrollTo(0,0);const box=$('#adv');box.hidden=false;
   $('#advT').textContent=`Conseils pour votre ${(r.type||'repas').toLowerCase()} de ${r.t}`;$('#advB').textContent='Je regarde votre repas…';
-  const st={};rows.filter(isMeal).forEach(m=>(m.ing||[]).forEach(x=>{const k=x.toLowerCase();st[k]=st[k]||{l:x,n:0,s:0};st[k].n++;if(hasSym(m))st[k].s++}));
+  const st={};rows.filter(isMeal).forEach(m=>foods(m).forEach(x=>{const k=x.toLowerCase();st[k]=st[k]||{l:x,n:0,s:0};st[k].n++;if(hasSym(m))st[k].s++}));
   const flag=Object.values(st).filter(o=>o.n>=2&&o.s/o.n>=.5).map(o=>`${o.l} (${o.s}/${o.n} repas suivis de symptômes)`).join(', ')||'aucun pour le moment';
   const dd=days[r.d]||{},sk=rows.filter(m=>m.d===r.d&&!isMeal(m)).map(m=>m.type).join(', ');
-  const meal=[`Moment : ${r.type||'?'} à ${r.t}`,`Plat : ${r.plat||'-'}`,`Ingrédients : ${(r.ing||[]).join(', ')||'-'}`,`Cuisson : ${(r.cuisson||[]).join(', ')||'-'}`,`Boissons : ${r.boi||'-'}`,
+  const meal=[`Moment : ${r.type||'?'} à ${r.t}`,`Aliments (avec cuisson) : ${mealLabel(r)||'-'}`,`Ingrédients : ${(r.ing||[]).join(', ')||'-'}`,`Médicaments pris : ${medTxt(r)||'aucun'}`,`Boissons : ${r.boi||'-'}`,
     `Origine : ${r.prep==='moi'?'fait maison':r.prep==='achete'?'acheté'+(r.lieuType?' ('+r.lieuType+')':''):r.prep==='autre'?'préparé par quelqu\'un d\'autre':'-'}`,
-    `Symptômes notés : ${hasSym(r)?r.sym.filter(x=>x!=='Aucun').join(', ')+' ('+r.int+'/10)':(r.sym||[]).includes('Aucun')?'aucun':'pas encore notés'}`,
-    `Aujourd'hui : ${dd.eau||0} verres d'eau, ${dd.the||0} tasses de thé ou tisane${sk?', repas sautés : '+sk:''}`].join('\n');
+    `Symptômes notés : ${hasSym(r)?symTxt(r)+' ('+r.int+'/10)':(r.sym||[]).includes('Aucun')?'aucun':'pas encore notés'}`,
+    `Aujourd'hui : ${liters(dd.eau||0)} L d'eau, ${dd.the||0} tasses de thé ou tisane${sk?', repas sautés : '+sk:''}${durMin(dd.coucher,dd.lever)!=null?', sommeil la nuit dernière : '+hm(durMin(dd.coucher,dd.lever))+(dd.qualite?' ('+dd.qualite.toLowerCase()+')':''):''}`].join('\n');
   const prompt=`Tu es un conseiller en hygiène alimentaire, bienveillant et prudent. Une personne vivant à Abidjan (Côte d'Ivoire) tient un journal de ses repas pour comprendre des troubles digestifs (ballonnements, gaz, crampes, transit).
 
 Repas qu'elle vient de noter :
@@ -444,7 +521,8 @@ function render(){
   const td=rows.filter(r=>r.d===nowD()&&isMeal(r)),dw=days[nowD()]||{};
   $('#today').innerHTML=`<span class="pill"><b>${td.length}</b> repas aujourd'hui</span><span class="pill"><b>${dw.eau||0}</b> verres d'eau</span>`+(td.some(hasSym)?`<span class="pill">Symptômes notés aujourd'hui</span>`:'');
   const lieux=[...new Set(rows.map(r=>r.lieu).filter(Boolean))],qs=[...new Set(rows.map(r=>r.quartier).filter(Boolean))];
-  $('#lieux').innerHTML=lieux.map(x=>`<option value="${esc(x)}">`).join('');$('#quartiers').innerHTML=qs.map(x=>`<option value="${esc(x)}">`).join('');$('#meds').innerHTML=[...new Set(rows.map(r=>r.med).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
+  $('#lieux').innerHTML=lieux.map(x=>`<option value="${esc(x)}">`).join('');$('#quartiers').innerHTML=qs.map(x=>`<option value="${esc(x)}">`).join('');$('#platsL').innerHTML=[...new Set(rows.flatMap(r=>(r.items||[]).map(i=>i.n)))].map(x=>`<option value="${esc(x)}">`).join('');
+  $('#meds').innerHTML=[...new Set(rows.flatMap(r=>r.meds?.length?r.meds.map(m=>m.n):r.med?[r.med]:[]))].map(x=>`<option value="${esc(x)}">`).join('');
   drawToday();drawIng();drawLog();drawStat();
 }
 const FL=[['tous','Tous'],['sym','Avec symptômes'],['moi','Fait maison'],['achete','Acheté'],['saute','Sautés']];
@@ -452,19 +530,19 @@ function drawLog(){
   $('#flt').innerHTML=FL.map(([v,l])=>`<button class="chip" data-f="${v}" aria-pressed="${flt===v}">${l}</button>`).join('');
   const q=$('#q').value.trim().toLowerCase();
   let list=rows.filter(r=>flt==='tous'||(flt==='sym'?hasSym(r):flt==='saute'?!isMeal(r):r.prep===flt));
-  if(q)list=list.filter(r=>[r.plat,r.boi,r.lieu,r.quartier,r.notes,r.med,...(r.ing||[]),...(r.cuisson||[])].join(' ').toLowerCase().includes(q));
+  if(q)list=list.filter(r=>[mealLabel(r),r.boi,r.lieu,r.quartier,r.notes,medTxt(r),r.symAutre,...(r.ing||[])].join(' ').toLowerCase().includes(q));
   list.sort((a,b)=>(b.d+b.t).localeCompare(a.d+a.t));
   if(!list.length){$('#days').innerHTML=`<p class="empty">${rows.length?'Aucun repas ne correspond.':'Aucun repas pour le moment. Ajoutez le premier depuis l\'onglet Ajouter.'}</p>`;return}
   const g={};list.forEach(r=>(g[r.d]=g[r.d]||[]).push(r));
   $('#days').innerHTML=Object.keys(g).map(d=>{
     const dt=new Date(d+'T12:00:00'),lab=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-    return`<div class="day"><h3>${esc(lab.charAt(0).toUpperCase()+lab.slice(1))}<span>${g[d].filter(isMeal).length} repas${days[d]?.eau?' · '+days[d].eau+' verres d\'eau':''}${days[d]?.the?' · '+days[d].the+' thé':''}</span></h3>`+g[d].map(r=>{
+    return`<div class="day"><h3>${esc(lab.charAt(0).toUpperCase()+lab.slice(1))}<span>${g[d].filter(isMeal).length} repas${days[d]?.eau?' · '+liters(days[d].eau)+' L d\'eau':''}${days[d]?.the?' · '+days[d].the+' thé':''}${durMin(days[d]?.coucher,days[d]?.lever)!=null?' · nuit '+hm(durMin(days[d].coucher,days[d].lever)):''}</span></h3>`+g[d].map(r=>{
       if(!isMeal(r))return`<button class="meal" data-id="${esc(r.id)}"><span class="h">${esc(r.t)}</span><span class="p">${esc(r.type||'Repas')} sauté</span><span class="b"><span class="bd s">Pas mangé</span></span></button>`;
       const src=r.prep==='moi'?'Fait maison':r.prep==='achete'?'Acheté'+(r.lieu?' · '+r.lieu:'')+(r.lieuType?' ('+r.lieuType+')':''):r.prep==='autre'?'Préparé par '+(r.par||'quelqu\'un'):'';
-      const s=hasSym(r)?`<span class="bd s">${esc(r.sym.filter(x=>x!=='Aucun').join(', '))}${r.int?' · '+r.int+'/10':''}${r.symT?' · '+r.symT:''}</span>`:(r.sym||[]).includes('Aucun')?'<span class="bd ok">Aucun symptôme</span>':'';
-      return`<button class="meal" data-id="${esc(r.id)}"><span class="h">${esc(r.t)}</span><span class="p">${esc(r.plat||(r.ing||[]).join(', '))}</span>
-      <span class="m">${esc([r.type,(r.cuisson||[]).join(', '),src,r.prix?r.prix+' FCFA':''].filter(Boolean).join(' · '))}</span>${r.photo?`<img class="th" loading="lazy" src="${esc(pUrl(r.photo))}" alt="">`:''}
-      <span class="b">${(r.ing||[]).map(x=>`<span class="bd">${esc(x)}</span>`).join('')}${r.boi?`<span class="bd">${esc(r.boi)}</span>`:''}${s}${r.med?`<span class="bd">Médicament : ${esc(r.med)}${r.medT?' · '+esc(r.medT):''}</span>`:''}${r.selles?`<span class="bd">Selles : ${esc(r.selles)}</span>`:''}</span></button>${r.conseil?`<details class="cs"><summary>Conseils</summary><p>${esc(r.conseil)}</p></details>`:''}`}).join('')+'</div>'}).join('');
+      const s=hasSym(r)?`<span class="bd s">${esc(symTxt(r))}${r.int?' · '+r.int+'/10':''}${r.symT?' · '+r.symT:''}</span>`:(r.sym||[]).includes('Aucun')?'<span class="bd ok">Aucun symptôme</span>':'';
+      return`<button class="meal" data-id="${esc(r.id)}"><span class="h">${esc(r.t)}</span><span class="p">${esc(mealLabel(r))}</span>
+      <span class="m">${esc([r.type,r.items?.length?'':(r.cuisson||[]).join(', '),src,r.prix?r.prix+' FCFA':''].filter(Boolean).join(' · '))}</span>${r.photo?`<img class="th" loading="lazy" src="${esc(pUrl(r.photo))}" alt="">`:''}
+      <span class="b">${(r.ing||[]).map(x=>`<span class="bd">${esc(x)}</span>`).join('')}${r.boi?`<span class="bd">${esc(r.boi)}</span>`:''}${s}${medTxt(r)?`<span class="bd">Médicaments : ${esc(medTxt(r))}</span>`:''}${r.selles?`<span class="bd">Selles : ${esc(r.selles)}</span>`:''}</span></button>${r.conseil?`<details class="cs"><summary>Conseils</summary><p>${esc(r.conseil)}</p></details>`:''}`}).join('')+'</div>'}).join('');
 }
 $('#q').addEventListener('input',drawLog);
 $('#flt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;drawLog()}});
@@ -474,9 +552,12 @@ $('#days').addEventListener('click',e=>{const b=e.target.closest('.meal');if(!b)
 function bars(el,items,green){el.innerHTML=items.length?items.map(([l,p,txt])=>`<div class="rk"><span>${esc(l)}</span><span class="tr${green?' g':''}"><i style="width:${Math.max(2,Math.round(p*100))}%"></i></span><em>${esc(txt)}</em></div>`).join(''):'<p class="hint">Pas encore assez de repas notés.</p>'}
 function drawStat(){
   const ml=rows.filter(isMeal),n=ml.length,ns=ml.filter(hasSym).length,nm=ml.filter(r=>r.prep==='moi').length,nsk=rows.length-n;
-  const dv=Object.values(days).filter(x=>x.eau),avg=dv.length?(dv.reduce((a,x)=>a+x.eau,0)/dv.length).toFixed(1).replace('.',','):'—';
-  $('#kpis').innerHTML=`<div class="kpi"><b>${n}</b><span>repas notés</span></div><div class="kpi"><b>${n?Math.round(ns/n*100):0}%</b><span>suivis de symptômes</span></div><div class="kpi"><b>${nsk}</b><span>repas sautés</span></div><div class="kpi"><b>${avg}</b><span>verres d'eau par jour en moyenne</span></div>`;
-  const st={};rows.forEach(r=>(r.ing||[]).forEach(x=>{const k=x.toLowerCase();st[k]=st[k]||{l:x,n:0,s:0};st[k].n++;if(hasSym(r))st[k].s++}));
+  const dv=Object.values(days).filter(x=>x.eau),avg=dv.length?liters(dv.reduce((a,x)=>a+x.eau,0)/dv.length)+' L':'—';
+  const sl=Object.values(days).map(x=>durMin(x.coucher,x.lever)).filter(x=>x!=null),sAvg=sl.length?hm(Math.round(sl.reduce((a,b)=>a+b,0)/sl.length)):'—';
+  $('#kpis').innerHTML=`<div class="kpi"><b>${n}</b><span>repas notés</span></div><div class="kpi"><b>${n?Math.round(ns/n*100):0}%</b><span>suivis de symptômes</span></div><div class="kpi"><b>${nsk}</b><span>repas sautés</span></div><div class="kpi"><b>${avg}</b><span>d'eau par jour en moyenne</span></div><div class="kpi"><b>${sAvg}</b><span>de sommeil en moyenne</span></div><div class="kpi"><b>${ml.filter(r=>isSnack(r.type)).length}</b><span>grignotages</span></div>`;
+  const grp={court:{n:0,s:0},ok:{n:0,s:0}};ml.forEach(r=>{const m=durMin(days[r.d]?.coucher,days[r.d]?.lever);if(m==null)return;const g=m<360?grp.court:grp.ok;g.n++;if(hasSym(r))g.s++});
+  bars($('#rSleep'),[['Nuit de moins de 6 h',grp.court],['Nuit de 6 h ou plus',grp.ok]].filter(x=>x[1].n).map(([l,o])=>[l,o.s/o.n,`${o.s}/${o.n} repas`]));
+  const st={};rows.forEach(r=>foods(r).forEach(x=>{const k=x.toLowerCase();st[k]=st[k]||{l:x,n:0,s:0};st[k].n++;if(hasSym(r))st[k].s++}));
   bars($('#rIng'),Object.values(st).filter(o=>o.n>=2).sort((a,b)=>b.s/b.n-a.s/a.n||b.n-a.n).slice(0,12).map(o=>[o.l,o.s/o.n,`${o.s}/${o.n} repas`]));
   bars($('#rPrep'),PREP.map(([v,l])=>{const g=rows.filter(r=>r.prep===v);return[l,g.length?g.filter(hasSym).length/g.length:0,g.length?`${g.filter(hasSym).length}/${g.length} avec sympt.`:'—']}).filter(x=>x[2]!=='—'));
   const cs={};rows.forEach(r=>(r.cuisson||[]).forEach(x=>{cs[x]=cs[x]||{n:0,s:0};cs[x].n++;if(hasSym(r))cs[x].s++}));
@@ -485,10 +566,10 @@ function drawStat(){
   const mx=Math.max(1,...Object.values(lc).map(o=>o.n));
   bars($('#rLieu'),Object.entries(lc).sort((a,b)=>b[1].n-a[1].n).slice(0,10).map(([l,o])=>[l,o.n/mx,`${o.n}× · ${o.s} sympt.`]),true);
 }
-const COLS=[['d','Date'],['t','Heure'],['type','Moment'],['plat','Plat'],['ing','Ingrédients'],['boi','Boissons'],['cuisson','Cuisson'],['prep','Préparé par'],['par','Par qui'],['lieu','Lieu d\'achat'],['lieuType','Type de lieu'],['quartier','Quartier'],['prix','Prix FCFA'],['sym','Symptômes'],['int','Intensité /10'],['symT','Heure symptômes'],['gaz','Gaz évacués'],['med','Médicaments'],['medT','Heure médicament'],['selles','Selles'],['stress','Stress'],['notes','Remarques']];
+const COLS=[['d','Date'],['t','Heure'],['type','Moment'],['plat','Plat'],['ing','Ingrédients'],['boi','Boissons'],['cuisson','Cuisson'],['prep','Préparé par'],['par','Par qui'],['lieu','Lieu d\'achat'],['lieuType','Type de lieu'],['quartier','Quartier'],['prix','Prix FCFA'],['sym','Symptômes'],['int','Intensité /10'],['symAutre','Autre symptôme'],['symT','Heure symptômes'],['gaz','Gaz évacués'],['med','Médicaments'],['medT','Heure médicament'],['selles','Selles'],['stress','Stress'],['notes','Remarques']];
 function csv(){const c=v=>{v=Array.isArray(v)?v.join(' + '):v??'';v=String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const pl={moi:'Moi-même',achete:'Acheté',autre:'Autre personne'};
-  return[COLS.map(x=>x[1]).join(';'),...[...rows].sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)).map(r=>COLS.map(([k])=>c(k==='plat'&&!isMeal(r)?'Repas sauté':k==='prep'?pl[r.prep]||'':r[k])).join(';'))].join('\n')}
+  return[COLS.map(x=>x[1]).join(';'),...[...rows].sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)).map(r=>COLS.map(([k])=>c(k==='plat'?(isMeal(r)?mealLabel(r):'Repas sauté'):k==='med'?medTxt(r):k==='medT'?'':k==='prep'?pl[r.prep]||'':r[k])).join(';'))].join('\n')}
 $('#copy').onclick=async()=>{const t=csv(),p=$('#csv');p.textContent=t;p.hidden=false;
   try{await navigator.clipboard.writeText(t);$('#copy').textContent='Copié ✓'}catch(e){$('#copy').textContent='Sélectionnez le texte ci-dessous pour copier'}
   setTimeout(()=>$('#copy').textContent='Copier le journal (CSV)',2500)};
@@ -520,6 +601,17 @@ setSample();
 /* sauvegarde et import */
 const bm=t=>$('#bkMsg').textContent=t,cm=t=>$('#csvMsg').textContent=t;
 const toData=b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)});
+async function backupBlob(){const keys=await tx('photos','readonly',st=>st.getAllKeys()),photos={};
+  for(const k of keys){const b=await tx('photos','readonly',st=>st.get(k));if(b)photos[k]=await toData(b)}
+  return{n:keys.length,blob:new Blob([JSON.stringify({app:'journal-repas',version:1,date:new Date().toISOString(),items:local,photos})],{type:'application/json'})}}
+const bkName=()=>'Sauvegarde_journal_repas_'+nowD()+'.json';
+$('#bkShare').onclick=async()=>{bm('Préparation…');try{const{blob}=await backupBlob();const f=new File([blob],bkName(),{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sauvegarde du journal des repas'});bm('Choisissez « Drive » pour la garder dans Google Drive.')}
+  else{$('#bkSave').click()}}catch(e){bm(e?.name==='AbortError'?'Envoi annulé.':'La sauvegarde a échoué.')}};
+const glassOpts=[150,200,250,300,330,500];
+function drawGlass(){$('#glass').innerHTML=glassOpts.map(v=>`<button type="button" class="chip" data-g="${v}" aria-pressed="${glassMl()===v}">${v} mL</button>`).join('')}
+$('#glass').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;try{localStorage.setItem('journal-repas-verre',b.dataset.g)}catch(e){}drawGlass();render()});
+drawGlass();
 $('#bkSave').onclick=async()=>{bm('Préparation…');try{
   const keys=await tx('photos','readonly',st=>st.getAllKeys()),photos={};
   for(const k of keys){const b=await tx('photos','readonly',st=>st.get(k));if(b)photos[k]=await toData(b)}
