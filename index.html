@@ -393,7 +393,7 @@ ol.steps{margin:0;padding-left:1.2em}ol.steps li{margin:4px 0}
     <label class="btn ghost fbtn">Choisir un fichier CSV<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></label>
     <p class="msg" id="csvMsg"></p>
   </div>
-  <p class="hint" style="text-align:center">Version 1.5, 15 décembre 2026. Les mises à jour s'installent toutes seules à l'ouverture, avec internet.</p>
+  <p class="hint" style="text-align:center">Version 1.5.1, 15 décembre 2026. Les mises à jour s'installent toutes seules à l'ouverture, avec internet.</p>
 </section>
 </main>
 <style>
@@ -578,11 +578,12 @@ const EN={
 "Ajoutez votre clé API dans l'onglet Réglages pour recevoir des conseils après chaque repas.":"Add your API key in the Settings tab to get advice after each meal.","Je regarde votre repas…":"Looking at your meal…","Votre clé API est refusée : vérifiez-la dans Réglages.":"Your API key was rejected: check it in Settings.","Pas de connexion internet : les conseils reviendront une fois connecté.":"No internet connection: advice will come back once you are online.",
 "Clé effacée.":"Key deleted.","Clé enregistrée. Les conseils s'afficheront après chaque repas.":"Key saved. Advice will appear after each meal.","Clé refusée : vérifiez-la.":"Key rejected: please check it.","Collez votre clé dans le champ.":"Paste your key in the field.","Enregistrez d'abord une clé.":"Save a key first.","Test en cours…":"Testing…","La clé fonctionne.":"The key works.","Pas de connexion internet.":"No internet connection.","Impossible d'enregistrer la clé sur cet appareil.":"Could not save the key on this device.",
 "Ce fichier n'est pas une sauvegarde valide.":"This file is not a valid backup.","Ce texte ne ressemble pas à l'export du journal.":"This text does not look like the journal export.","Aucune ligne à importer.":"No rows to import.","L'import a échoué.":"Import failed.","La sauvegarde a échoué.":"Backup failed.","Envoi annulé.":"Sending cancelled.","Préparation…":"Preparing…","Choisissez « Drive » pour la garder dans Google Drive.":"Choose « Drive » to keep it in Google Drive.",
-"Rien de nouveau à importer (ces repas sont déjà dans le journal).":"Nothing new to import (these meals are already in the journal).","La photo n'a pas pu être envoyée.":"The photo could not be uploaded.","Réessayer":"Try again","Impossible d'ouvrir le stockage de ce navigateur. Évitez le mode navigation privée.":"Could not open this browser's storage. Avoid private browsing mode.","Repas sauté":"Skipped meal","Mes repas":"My meals","Ma sieste":"My nap","Modifier la sieste":"Edit the nap","Enregistrer la sieste":"Save the nap","Sieste enregistrée. Avez-vous fait une autre sieste ce jour-là ?":"Nap saved. Did you take another nap that day?","Non, c'est tout":"No, that's all","Oui, en ajouter une":"Yes, add one","+ Ajouter une autre sieste":"+ Add another nap","Ressenti non noté":"Feeling not noted","Modifier cette sieste":"Edit this nap","Supprimer cette sieste":"Delete this nap","Sieste enregistrée.":"Nap saved.","Indiquez au moins l'heure de la sieste.":"Enter at least the time of the nap.","Compléter ce jour (eau, thé, sommeil, repas)":"Complete this day (water, tea, sleep, meals)"
+"Rien de nouveau à importer (ces repas sont déjà dans le journal).":"Nothing new to import (these meals are already in the journal).","La photo n'a pas pu être envoyée.":"The photo could not be uploaded.","Réessayer":"Try again","Impossible d'ouvrir le stockage de ce navigateur. Évitez le mode navigation privée.":"Could not open this browser's storage. Avoid private browsing mode.","Repas sauté":"Skipped meal","✎ Modifier":"✎ Edit","✕ Retirer « pas mangé »":"✕ Remove « skipped »","Mes repas":"My meals","Ma sieste":"My nap","Modifier la sieste":"Edit the nap","Enregistrer la sieste":"Save the nap","Sieste enregistrée. Avez-vous fait une autre sieste ce jour-là ?":"Nap saved. Did you take another nap that day?","Non, c'est tout":"No, that's all","Oui, en ajouter une":"Yes, add one","+ Ajouter une autre sieste":"+ Add another nap","Ressenti non noté":"Feeling not noted","Modifier cette sieste":"Edit this nap","Supprimer cette sieste":"Delete this nap","Sieste enregistrée.":"Nap saved.","Indiquez au moins l'heure de la sieste.":"Enter at least the time of the nap.","Compléter ce jour (eau, thé, sommeil, repas)":"Complete this day (water, tea, sleep, meals)"
 };
 const ENR=[
 [/^(Nouveau repas|Modifier le repas)( · ([^]+?))?( du (.+))?$/,m=>(m[1]==='Nouveau repas'?'New meal':'Edit the meal')+(m[3]?' · '+tr1(m[3]):'')+(m[5]?' on '+m[5]:'')],
 [/^Sieste n° (\d+)$/,m=>'Nap no. '+m[1]],[/^(Bonjour|Bon après-midi|Bonsoir) · (.+)$/,m=>({Bonjour:'Good morning','Bon après-midi':'Good afternoon',Bonsoir:'Good evening'})[m[1]]+' · '+m[2]],
+[/^✎ Modifier (.+)$/,m=>'✎ Edit '+m[1]],
 [/^Hier, (.+)$/,m=>'Yesterday, '+m[1]],
 [/^verres d'eau = (.+) L$/,m=>'glasses of water = '+m[1]+' L'],
 [/^Verre de (\d+) mL\. .*/,m=>'Glass of '+m[1]+' mL. Common guide: 1.5 to 2 L of drinks per day, a little more when it is hot.'],
@@ -794,12 +795,12 @@ const newId=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 function drawToday(){
   const d=curD();
   const sn=rows.filter(r=>r.d===d&&isSnack(r.type)&&isMeal(r));
-  const snack=`<div class="slot ${sn.length?'done':''}" data-ty="${TYPES[3]}" style="--c:${SLOTI[3][1]}"><span class="si" aria-hidden="true">${SLOTI[3][0]}</span><div><b>Grignotage</b>${sn.length?`<small class="ok">${sn.length} fois : ${esc(sn.map(r=>r.t).join(', '))}</small>`:'<small>Rien noté</small>'}</div><div class="act"><button class="btn primary sm" data-ate="${TYPES[3]}">+ Ajouter</button></div></div>`;
+  const snack=`<div class="slot ${sn.length?'done':''}" data-ty="${TYPES[3]}" style="--c:${SLOTI[3][1]}"><span class="si" aria-hidden="true">${SLOTI[3][0]}</span><div><b>Grignotage</b>${sn.length?`<small class="ok">${sn.length} fois : ${esc(sn.map(r=>r.t).join(', '))}</small>`:'<small>Rien noté</small>'}</div><div class="act">${sn.map(m=>`<button class="btn ghost sm" data-edit="${esc(m.id)}">✎ ${esc(m.t)}</button>`).join('')}<button class="btn primary sm" data-ate="${TYPES[3]}">+ Ajouter</button></div></div>`;
   $('#slots').innerHTML=TYPES.slice(0,3).map(t=>{
     const m=rows.filter(r=>r.d===d&&r.type===t);const ate=m.filter(isMeal),sk=m.find(r=>!isMeal(r));
     const st=ate.length?`<small class="ok">Mangé à ${esc(ate.map(r=>r.t).join(', '))}</small>`:sk?`<small>Pas mangé${sk.t&&!jour?' (noté à '+esc(sk.t)+')':''}</small>`:'<small>Pas encore noté</small>';
-    const act=sk&&!ate.length?`<button class="btn ghost sm" data-undo="${esc(sk.id)}">Annuler</button><button class="btn primary sm" data-ate="${t}">J'ai mangé</button>`:
-      `${ate.length?'':`<button class="btn ghost sm" data-skip="${t}">Pas mangé</button>`}<button class="btn primary sm" data-ate="${t}">${ate.length?'+ Ajouter':"J'ai mangé"}</button>`;
+    const act=sk&&!ate.length?`<button class="btn ghost sm" data-undo="${esc(sk.id)}">✕ Retirer « pas mangé »</button><button class="btn primary sm" data-ate="${t}">J'ai mangé</button>`:
+      `${ate.length?ate.map(m=>`<button class="btn ghost sm" data-edit="${esc(m.id)}">✎ Modifier${ate.length>1?' '+esc(m.t):''}</button>`).join(''):`<button class="btn ghost sm" data-skip="${t}">Pas mangé</button>`}<button class="btn primary sm" data-ate="${t}">${ate.length?'+ Ajouter':"J'ai mangé"}</button>`;
     const ix=TYPES.indexOf(t),[em,co]=SLOTI[ix];
     return`<div class="slot ${ate.length?'done':sk?'skip':''}" data-ty="${t}" style="--c:${co}"><span class="si" aria-hidden="true">${em}</span><div><b>${t}</b>${st}</div><div class="act">${act}</div></div>`}).join('')+snack;
   const dd=days[d]||{};
@@ -813,7 +814,8 @@ function drawToday(){
 $('#slots').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ate){if(editId)resetForm();sel.type=b.dataset.ate;if(jour)F.elements.t.value=typT(b.dataset.ate);chips();firstItem()?.focus();$('#ftitle').scrollIntoView({behavior:'smooth'})}
   else if(b.dataset.skip){await put(newId(),{kind:'saute',d:curD(),t:jour?typT(b.dataset.skip):nowT(),type:b.dataset.skip,ts:Date.now()});status(b.dataset.skip+' noté comme sauté.')}
-  else if(b.dataset.undo){await del(b.dataset.undo)}});
+  else if(b.dataset.undo){await del(b.dataset.undo)}
+  else if(b.dataset.edit){const m=rows.find(x=>x.id===b.dataset.edit);if(m){resetForm(m);$('#ftitle').scrollIntoView({behavior:'smooth'})}}});
 const dTimer={};
 function saveDay(patch){const d=curD(),id='day-'+d;const cur={kind:'day',d,eau:0,the:0,...(days[d]||{}),...patch};delete cur.id;days[d]=cur;
   const i=local.findIndex(r=>r.id===id);if(i>=0)local[i]={...cur,id};else local.push({...cur,id});drawToday();
