@@ -1,7 +1,7 @@
 {
-  "name": "Mon journal des repas",
-  "short_name": "Mes repas",
-  "description": "Journal personnel des repas, de l'hydratation et du confort digestif.",
+  "name": "Mon journal de forme",
+  "short_name": "Ma forme",
+  "description": "Journal personnel des repas, du sommeil, de l'énergie et des habitudes, pour comprendre sa fatigue.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
