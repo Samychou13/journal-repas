@@ -71,6 +71,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 </div></header>
 <nav class="tabs"><div class="wrap" role="tablist">
   <button class="tab" role="tab" id="t-add" aria-selected="true" data-v="add"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Ajouter</span></button>
+  <button class="tab" role="tab" id="t-trk" aria-selected="false" data-v="trk"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span>Suivi</span></button>
   <button class="tab" role="tab" id="t-log" aria-selected="false" data-v="log"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg><span>Journal</span></button>
   <button class="tab" role="tab" id="t-stat" aria-selected="false" data-v="stat"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg><span>Analyse</span></button>
   <button class="tab" role="tab" id="t-set" aria-selected="false" data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>Réglages</span></button>
@@ -162,7 +163,7 @@ textarea{min-height:76px;resize:vertical}
   <div class="jpast" id="jPast" hidden><span>Vous remplissez un <b>jour passé</b>. Tout ce que vous notez ici sera enregistré à cette date.</span><button type="button" class="btn ghost sm" id="jToday">Revenir à aujourd'hui</button></div>
   <h2 class="sh"><span class="ic">🍽️</span>Mes repas</h2>
   <div id="slots"></div>
-  <h2 class="sh"><span class="ic">💧</span>Boissons</h2>
+  <h2 class="sh"><span class="ic">🍵</span>Thés et tisanes</h2>
   <div class="drinks" id="drinks"></div>
   <p class="hint" id="drinkH"></p>
   <div class="teaBox" id="teaBox" hidden>
@@ -231,7 +232,7 @@ textarea{min-height:76px;resize:vertical}
     </fieldset>
     <label><span class="lab">Boissons</span><input type="text" name="boi" placeholder="ex. eau, bissap, café"></label>
     <fieldset><legend>Photo de l'assiette</legend>
-      <div class="ph" id="ph"></div>
+      <div class="phs" id="ph"></div>
       <label class="btn ghost phb" id="phb"><input type="file" accept="image/*" id="phIn" hidden><span id="phL">Ajouter une photo</span></label>
       <p class="hint" id="phH"></p>
     </fieldset>
@@ -267,13 +268,8 @@ textarea{min-height:76px;resize:vertical}
         <label><span class="lab">Gaz évacués ?</span><select name="gaz"><option value="">—</option><option value="Oui">Oui</option><option value="Difficilement">Difficilement</option><option value="Non">Non</option></select></label>
       </div>
     </div>
-    <h2 class="sec">Médicaments et compléments</h2>
-    <div class="lst" id="medL"></div>
-    <button type="button" class="btn ghost sm" id="addMed">+ Ajouter un médicament</button>
-    <p class="hint">Un médicament par ligne, avec l'heure de prise.</p>
-    <datalist id="meds"></datalist>
+    <p class="hint">Médicaments, selles et eau se notent maintenant dans l'onglet <b>Suivi</b>, avec leur propre heure.</p>
     <div class="row" style="margin-top:20px">
-      <label><span class="lab">Selles</span><select name="selles"><option value="">—</option><option value="Non">Non</option><option value="Oui, normales">Oui, normales</option><option value="Oui, dures">Oui, dures</option><option value="Oui, molles">Oui, molles</option><option value="Oui, liquides">Oui, liquides</option></select></label>
       <label><span class="lab">Stress du jour</span><select name="stress"><option value="">—</option><option value="Calme">Calme</option><option value="Moyen">Moyen</option><option value="Élevé">Élevé</option></select></label>
     </div>
     <label style="display:block;margin-top:20px"><span class="lab">Remarques</span><textarea name="notes" placeholder="Mangé vite, règles, sport…"></textarea></label>
@@ -302,6 +298,31 @@ textarea{min-height:76px;resize:vertical}
 .bd.ok{background:light-dark(#e6f4ea,#16301f)}
 .empty{padding:40px 0;color:var(--mute);text-align:center}
 </style>
+<section class="view" id="v-trk" hidden>
+  <div class="jn"><button type="button" class="ar" id="kPrev" aria-label="Jour précédent">◀</button><p class="jl" id="kLab" style="flex:1;text-align:center;margin:0">Aujourd'hui</p><button type="button" class="ar" id="kNext" aria-label="Jour suivant">▶</button></div>
+  <div class="jpast" id="kPast" hidden><span>Vous remplissez un <b>jour passé</b>. Tout ce que vous notez ici sera enregistré à cette date.</span><button type="button" class="btn ghost sm" id="kToday">Revenir à aujourd'hui</button></div>
+  <p class="hint">Notez chaque chose au moment où elle arrive, avec son heure : un verre d'eau, un passage aux toilettes, un médicament, un coup de fatigue.</p>
+  <div class="qk" id="qk">
+    <button type="button" class="qb" data-k="eau" style="--c:#3b9be0"><span class="qe" aria-hidden="true">💧</span><b>Eau</b><small id="qkEau"></small></button>
+    <button type="button" class="qb" data-k="selle" style="--c:#b07a4a"><span class="qe" aria-hidden="true">🚽</span><b>Selles</b><small id="qkSel"></small></button>
+    <button type="button" class="qb" data-k="med" style="--c:#e0663f"><span class="qe" aria-hidden="true">💊</span><b>Médicament</b><small id="qkMed"></small></button>
+    <button type="button" class="qb" data-k="energie" style="--c:#f2a20c"><span class="qe" aria-hidden="true">⚡</span><b>Énergie</b><small id="qkEn"></small></button>
+  </div>
+  <button type="button" class="btn primary" id="eauNow" style="width:100%;margin-top:12px">💧 +1 verre d'eau maintenant</button>
+  <div class="kf" id="kForm" hidden>
+    <h2 class="sh" id="kfT" style="margin-top:0"></h2>
+    <label><span class="lab">Heure</span><input type="time" id="kfH"></label>
+    <div id="kfBody"></div>
+    <div class="kfa"><button type="button" class="btn ghost" id="kfCancel">Annuler</button><button type="button" class="btn danger" id="kfDel" hidden>Supprimer</button><button type="button" class="btn primary" id="kfSave">Enregistrer</button></div>
+  </div>
+  <div class="tip" id="kTip" hidden></div>
+  <h2 class="sh"><span class="ic">🕒</span>Ma journée</h2>
+  <p class="hint" style="margin-top:-4px">Tout ce qui est noté ce jour-là, dans l'ordre des heures. Touchez une ligne pour la modifier.</p>
+  <div id="tl"></div>
+  <button type="button" class="btn ghost" id="goPistes" style="width:100%;margin-top:16px">💡 Voir mes pistes (onglet Analyse)</button>
+  <datalist id="medsT"></datalist>
+</section>
+
 <section class="view" id="v-log" hidden>
   <div class="adv" id="adv" hidden><h3 id="advT"></h3><p id="advB"></p></div>
   <input type="search" id="q" placeholder="Chercher un plat, un ingrédient, un lieu…">
@@ -324,6 +345,9 @@ pre{background:var(--leaf2);border-radius:10px;padding:12px;font-size:12px;max-h
 </style>
 <section class="view" id="v-stat" hidden>
   <div class="kpis" id="kpis"></div>
+  <h2 class="sec">Mes pistes</h2>
+  <p class="hint" style="margin-top:-6px">Repérées à partir de ce que vous notez sur les 7 derniers jours. Ce ne sont pas des diagnostics : parlez-en avec votre médecin.</p>
+  <div id="pistes"></div>
   <h2 class="sec">Mes 14 derniers jours</h2>
   <div id="charts"></div>
   <h2 class="sec">Aliments le plus souvent suivis de symptômes</h2>
@@ -398,7 +422,7 @@ ol.steps{margin:0;padding-left:1.2em}ol.steps li{margin:4px 0}
     <label class="btn ghost fbtn">Choisir un fichier CSV<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></label>
     <p class="msg" id="csvMsg"></p>
   </div>
-  <p class="hint" style="text-align:center">Version 1.5.3, 15 décembre 2026. Les mises à jour s'installent toutes seules à l'ouverture, avec internet.</p>
+  <p class="hint" style="text-align:center">Version 1.6, 15 décembre 2026. Les mises à jour s'installent toutes seules à l'ouverture, avec internet.</p>
 </section>
 </main>
 <style>
@@ -523,6 +547,35 @@ pre{background:var(--card)}
 .editb .btn,.danger{background:var(--card)!important}
 .slot small.dupw{color:var(--warn);font-weight:600;margin-top:2px}
 .slot small.dupw::before{content:"⚠️ "}
+/* suivi */
+.qk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.qb{display:grid;justify-items:start;gap:2px;text-align:left;background:var(--card);border:0;border-radius:20px;padding:14px;box-shadow:var(--sh);cursor:pointer;color:var(--ink);font:inherit;position:relative;overflow:hidden;transition:transform .12s}
+.qb::after{content:"+";position:absolute;right:12px;top:10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);font-weight:700;font-size:18px}
+.qb:active{transform:scale(.96)}
+.qe{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 18%,transparent);margin-bottom:6px}
+.qb b{font-family:"Bricolage Grotesque",sans-serif;font-size:17px}.qb small{color:var(--mute);font-size:14px}
+.kf{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 0 0 2px var(--mango),var(--sh);margin-top:16px;animation:rise .3s}
+.kf label{display:block;margin-top:10px}.kf .lab.sl{display:block;margin-top:14px}
+.kfa{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.kfa #kfSave{flex:1}
+.tip{margin-top:14px;animation:rise .3s}
+.pst{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--sh);margin-top:10px}
+.pi{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:light-dark(#fff3dc,#2b2213)}
+.pst b{font-family:"Bricolage Grotesque",sans-serif;font-size:16px}.pst p{margin:4px 0 0;font-size:14px;color:var(--mute);line-height:1.5}
+.lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:13px;align-items:center}.lk span{color:var(--mute)}
+.lk a{color:light-dark(#13503b,#8fe0b2);background:var(--leaf2);border-radius:999px;padding:5px 10px;text-decoration:none;font-weight:600}
+#tl{display:grid;gap:0;position:relative;margin-top:6px}
+#tl::before{content:"";position:absolute;left:66px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.tli{display:grid;grid-template-columns:48px 38px minmax(0,1fr);align-items:center;gap:6px;background:none;border:0;padding:6px 0;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.tlt{font-weight:700;font-size:14px;color:var(--mute);text-align:right}
+.tle{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:var(--sh);position:relative;z-index:1;font-size:17px;justify-self:center}
+.tlx{background:var(--card);border-radius:14px;padding:9px 12px;box-shadow:var(--sh)}.tlx b{font-weight:600;font-size:15px;display:block}.tlx small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.empty.sm{padding:20px;font-size:14px}.empty.sm::before{font-size:34px}
+.jbs{display:flex;gap:14px;flex-wrap:wrap}
+.phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:10px}
+.phs figure{margin:0;position:relative}.phs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}
+.phs figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+.phs button{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}
+.tabs .tab span{font-size:11.5px}
 @media (prefers-reduced-motion:reduce){.fl,.st path,.dr .wave::before,.empty::before{animation:none!important}}
 </style>
 
@@ -589,7 +642,7 @@ const EN={
 "Ajoutez votre clé API dans l'onglet Réglages pour recevoir des conseils après chaque repas.":"Add your API key in the Settings tab to get advice after each meal.","Je regarde votre repas…":"Looking at your meal…","Votre clé API est refusée : vérifiez-la dans Réglages.":"Your API key was rejected: check it in Settings.","Pas de connexion internet : les conseils reviendront une fois connecté.":"No internet connection: advice will come back once you are online.",
 "Clé effacée.":"Key deleted.","Clé enregistrée. Les conseils s'afficheront après chaque repas.":"Key saved. Advice will appear after each meal.","Clé refusée : vérifiez-la.":"Key rejected: please check it.","Collez votre clé dans le champ.":"Paste your key in the field.","Enregistrez d'abord une clé.":"Save a key first.","Test en cours…":"Testing…","La clé fonctionne.":"The key works.","Pas de connexion internet.":"No internet connection.","Impossible d'enregistrer la clé sur cet appareil.":"Could not save the key on this device.",
 "Ce fichier n'est pas une sauvegarde valide.":"This file is not a valid backup.","Ce texte ne ressemble pas à l'export du journal.":"This text does not look like the journal export.","Aucune ligne à importer.":"No rows to import.","L'import a échoué.":"Import failed.","La sauvegarde a échoué.":"Backup failed.","Envoi annulé.":"Sending cancelled.","Préparation…":"Preparing…","Choisissez « Drive » pour la garder dans Google Drive.":"Choose « Drive » to keep it in Google Drive.",
-"Rien de nouveau à importer (ces repas sont déjà dans le journal).":"Nothing new to import (these meals are already in the journal).","La photo n'a pas pu être envoyée.":"The photo could not be uploaded.","Réessayer":"Try again","Impossible d'ouvrir le stockage de ce navigateur. Évitez le mode navigation privée.":"Could not open this browser's storage. Avoid private browsing mode.","Repas sauté":"Skipped meal","Vous modifiez un repas déjà enregistré. Si c'est un doublon, vous pouvez l'effacer.":"You are editing a meal already saved. If it is a duplicate, you can delete it.","🗑 Supprimer ce repas":"🗑 Delete this meal","Toucher encore pour confirmer":"Tap again to confirm","Enregistrer quand même":"Save anyway","Pour combien de personnes ?":"For how many people?","Si le plat (ou la photo) était pour plusieurs personnes, indiquez combien : on saura que vous n'en avez mangé qu'une part.":"If the dish (or the photo) was for several people, say how many: we will know you only ate a share of it.","Moi seule":"Just me","2 personnes":"2 people","3 personnes":"3 people","4 personnes":"4 people","5 ou plus":"5 or more","Pour moi seule":"Just for me","✎ Modifier":"✎ Edit","✕ Retirer « pas mangé »":"✕ Remove « skipped »","Mes repas":"My meals","Ma sieste":"My nap","Modifier la sieste":"Edit the nap","Enregistrer la sieste":"Save the nap","Sieste enregistrée. Avez-vous fait une autre sieste ce jour-là ?":"Nap saved. Did you take another nap that day?","Non, c'est tout":"No, that's all","Oui, en ajouter une":"Yes, add one","+ Ajouter une autre sieste":"+ Add another nap","Ressenti non noté":"Feeling not noted","Modifier cette sieste":"Edit this nap","Supprimer cette sieste":"Delete this nap","Sieste enregistrée.":"Nap saved.","Indiquez au moins l'heure de la sieste.":"Enter at least the time of the nap.","Compléter ce jour (eau, thé, sommeil, repas)":"Complete this day (water, tea, sleep, meals)"
+"Rien de nouveau à importer (ces repas sont déjà dans le journal).":"Nothing new to import (these meals are already in the journal).","La photo n'a pas pu être envoyée.":"The photo could not be uploaded.","Réessayer":"Try again","Impossible d'ouvrir le stockage de ce navigateur. Évitez le mode navigation privée.":"Could not open this browser's storage. Avoid private browsing mode.","Repas sauté":"Skipped meal","Suivi":"Tracking","Notez chaque chose au moment où elle arrive, avec son heure : un verre d'eau, un passage aux toilettes, un médicament, un coup de fatigue.":"Note each thing when it happens, with its time: a glass of water, a trip to the toilet, a medicine, a wave of tiredness.","Eau":"Water","Médicament":"Medicine","Énergie":"Energy","💧 +1 verre d'eau maintenant":"💧 +1 glass of water now","Ma journée":"My day","Tout ce qui est noté ce jour-là, dans l'ordre des heures. Touchez une ligne pour la modifier.":"Everything noted that day, in time order. Tap a line to edit it.","💡 Voir mes pistes (onglet Analyse)":"💡 See my leads (Analysis tab)","Rien de noté pour ce jour.":"Nothing noted for this day.","Ajouter de l'eau":"Add water","Noter un passage aux toilettes":"Log a bowel movement","Noter un médicament":"Log a medicine","Comment est mon énergie ?":"How is my energy?","Modifier":"Edit","Quantité":"Amount","½ litre (bouteille)":"½ litre (bottle)","1 litre":"1 litre","Consistance":"Consistency","Dures (en boules)":"Hard (lumps)","Normales":"Normal","Molles":"Soft","Liquides":"Liquid","Dures":"Hard","Douleur ou effort":"Pain or straining","Aucune":"None","Légère":"Mild","Forte":"Severe","douleur légère":"mild pain","douleur forte":"severe pain","Nom du médicament ou complément":"Name of the medicine or supplement","ex. Spasfon":"e.g. Spasfon","Dose (facultatif)":"Dose (optional)","ex. 2 comprimés":"e.g. 2 tablets","Niveau":"Level","Épuisée":"Exhausted","Fatiguée":"Tired","En forme":"Fit","Pleine forme":"Full of energy","À quel moment ?":"When?","Au réveil":"On waking","Après un repas":"After a meal","Coup de barre":"Energy slump","En fin de journée":"Late in the day","Après la sieste":"After the nap","au réveil":"on waking","après un repas":"after a meal","coup de barre":"energy slump","en fin de journée":"late in the day","après la sieste":"after the nap","Remarque (facultatif)":"Note (optional)","ex. tête lourde, envie de dormir":"e.g. heavy head, sleepy","ex. après le sport":"e.g. after exercise","Enregistrer":"Save","Enregistré.":"Saved.","Supprimé.":"Deleted.","Indiquez l'heure.":"Enter the time.","Choisissez la consistance.":"Choose the consistency.","Indiquez le nom du médicament.":"Enter the name of the medicine.","Choisissez un niveau.":"Choose a level.","Ancien compteur : heure non notée":"Old counter: time not noted","Réveil":"Waking up","Coucher (veille)":"Bedtime (previous evening)","Sieste":"Nap","Fatigue notée":"Tiredness noted","Selles dures":"Hard stools","Selles liquides":"Liquid stools","Douleur forte":"Severe pain","Objectif atteint":"Goal reached","En savoir plus :":"Learn more:","Buvez régulièrement dans la journée, privilégiez fruits, légumes et céréales complètes, et bougez un peu. Si cela dure plus de quelques semaines ou s'accompagne de sang ou de fortes douleurs, consultez.":"Drink regularly through the day, favour fruit, vegetables and whole grains, and move a little. If it lasts more than a few weeks or comes with blood or severe pain, see a doctor.","Pensez d'abord à boire davantage pour éviter de vous déshydrater. Consultez rapidement si cela dure plus de 2 à 3 jours, avec de la fièvre, du sang, ou une grande faiblesse.":"First, drink more to avoid dehydration. See a doctor quickly if it lasts more than 2 to 3 days, or comes with fever, blood or great weakness.","Si les douleurs reviennent ou sont intenses, parlez-en à votre médecin, avec ce journal.":"If the pain comes back or is intense, talk to your doctor and show this journal.","Rien de particulier dans vos notes de ce jour. Continuez à noter : les liens apparaissent sur plusieurs jours.":"Nothing in particular in your notes for this day. Keep noting: patterns show up over several days.","Mes pistes":"My leads","Repérées à partir de ce que vous notez sur les 7 derniers jours. Ce ne sont pas des diagnostics : parlez-en avec votre médecin.":"Spotted from what you noted over the last 7 days. These are not diagnoses: discuss them with your doctor.","Pas encore de piste. Notez votre sommeil, votre eau, votre énergie et vos repas pendant quelques jours : les pistes apparaîtront ici.":"No leads yet. Note your sleep, water, energy and meals for a few days: leads will appear here.","Nuits souvent interrompues":"Often interrupted nights","Siestes longues":"Long naps","Thé en fin de journée":"Tea late in the day","Votre énergie baisse après les nuits courtes":"Your energy drops after short nights","Un adulte a en général besoin de 7 à 9 heures. Un manque de sommeil répété est une cause très fréquente de fatigue dans la journée. Essayez des heures de coucher et de lever régulières, et évitez les écrans juste avant de dormir.":"An adult usually needs 7 to 9 hours. Repeated lack of sleep is a very common cause of daytime tiredness. Try regular bed and wake-up times, and avoid screens just before sleeping.","Vous avez fait des siestes de plus de 45 minutes. Une sieste courte (20 à 30 minutes) repose sans gêner la nuit ; plus longue, elle peut rendre le réveil difficile et l'endormissement du soir plus tardif.":"You took naps longer than 45 minutes. A short nap (20 to 30 minutes) refreshes without disturbing the night; a longer one can make waking up hard and falling asleep at night later.","Le repère courant est d'environ 1,5 L de boissons par jour, plus quand il fait chaud. Un manque d'eau peut donner de la fatigue et des maux de tête, et durcir les selles.":"The usual guide is about 1.5 L of drinks per day, more when it is hot. Too little water can cause tiredness and headaches, and harden stools.","L'eau, les fibres (fruits, légumes, légumineuses) et l'activité physique aident le transit. Consultez si cela dure ou s'accompagne de sang ou de douleurs.":"Water, fibre (fruit, vegetables, pulses) and physical activity help bowel movements. See a doctor if it lasts or comes with blood or pain.","Buvez davantage pour compenser. Si cela dure plus de quelques jours, ou avec fièvre ou sang, consultez. Regardez aussi, dans l'Analyse, les aliments souvent suivis de symptômes.":"Drink more to make up for it. If it lasts more than a few days, or comes with fever or blood, see a doctor. Also check, in Analysis, the foods often followed by symptoms.","Sauter des repas peut provoquer des coups de fatigue et des fringales. Des repas à heures régulières aident à garder de l'énergie.":"Skipping meals can cause energy slumps and cravings. Meals at regular times help keep your energy up.","Notez aussi votre sommeil, vos repas et votre eau ces jours-là : l'application vous montrera les liens. Si la fatigue dure plus de quelques semaines sans raison claire, parlez-en à votre médecin : un bilan peut en chercher la cause.":"Also note your sleep, meals and water on those days: the app will show you the links. If tiredness lasts more than a few weeks with no clear reason, talk to your doctor: tests can look for the cause.","d'énergie en moyenne":"energy on average","moyenne du jour, sur 5":"daily average, out of 5","passages par jour":"per day","normales ou molles":"normal or soft","dures ou liquides":"hard or liquid","Compléter ce jour":"Complete this day","Voir la journée heure par heure":"See the day hour by hour","d'eau":"of water","Première assiette":"First plate","+ Ajouter une autre photo":"+ Add another photo","Retirer cette photo":"Remove this photo","Resservie ? Ajoutez une photo de la deuxième assiette.":"Second helping? Add a photo of the second plate.","Médicaments, selles et eau se notent maintenant dans l'onglet":"Medicines, stools and water are now noted in the",", avec leur propre heure.":" tab, each with its own time.","Fatigue (sante.fr)":"Fatigue (sante.fr, in French)","Que faire en cas de fatigue ? (Vidal)":"What to do about fatigue (Vidal, in French)","Insomnie (sante.fr)":"Insomnia (sante.fr, in French)","Quand le sommeil s'en mêle (sante.fr)":"When sleep gets involved (sante.fr, in French)","Durée idéale d'une sieste (Allo Docteurs)":"Ideal nap length (Allo Docteurs, in French)","L'eau, indispensable (Vidal)":"Water, essential (Vidal, in French)","Constipation de l'adulte (sante.fr)":"Adult constipation (sante.fr, in French)","Soulager la constipation (Vidal)":"Relieving constipation (Vidal, in French)","Diarrhée de l'adulte (sante.fr)":"Adult diarrhoea (sante.fr, in French)","Que faire en cas de diarrhée ? (Vidal)":"What to do about diarrhoea (Vidal, in French)","Manger Bouger":"Manger Bouger (in French)","Vous modifiez un repas déjà enregistré. Si c'est un doublon, vous pouvez l'effacer.":"You are editing a meal already saved. If it is a duplicate, you can delete it.","🗑 Supprimer ce repas":"🗑 Delete this meal","Toucher encore pour confirmer":"Tap again to confirm","Enregistrer quand même":"Save anyway","Pour combien de personnes ?":"For how many people?","Si le plat (ou la photo) était pour plusieurs personnes, indiquez combien : on saura que vous n'en avez mangé qu'une part.":"If the dish (or the photo) was for several people, say how many: we will know you only ate a share of it.","Moi seule":"Just me","2 personnes":"2 people","3 personnes":"3 people","4 personnes":"4 people","5 ou plus":"5 or more","Pour moi seule":"Just for me","✎ Modifier":"✎ Edit","✕ Retirer « pas mangé »":"✕ Remove « skipped »","Mes repas":"My meals","Ma sieste":"My nap","Modifier la sieste":"Edit the nap","Enregistrer la sieste":"Save the nap","Sieste enregistrée. Avez-vous fait une autre sieste ce jour-là ?":"Nap saved. Did you take another nap that day?","Non, c'est tout":"No, that's all","Oui, en ajouter une":"Yes, add one","+ Ajouter une autre sieste":"+ Add another nap","Ressenti non noté":"Feeling not noted","Modifier cette sieste":"Edit this nap","Supprimer cette sieste":"Delete this nap","Sieste enregistrée.":"Nap saved.","Indiquez au moins l'heure de la sieste.":"Enter at least the time of the nap.","Compléter ce jour (eau, thé, sommeil, repas)":"Complete this day (water, tea, sleep, meals)"
 };
 const ENR=[
 [/^(Nouveau repas|Modifier le repas)( · ([^]+?))?( du (.+))?$/,m=>(m[1]==='Nouveau repas'?'New meal':'Edit the meal')+(m[3]?' · '+tr1(m[3]):'')+(m[5]?' on '+m[5]:'')],
@@ -598,6 +651,23 @@ const ENR=[
 [/^👥 Pour moi seule$/,()=>'👥 Just for me'],[/^👥 Pour (.+) personnes( ou plus)?$/,m=>'👥 For '+m[1]+' people'+(m[2]?' or more':'')],
 [/^(\d+) (.+)s notés ce jour-là\. .*/,m=>`${m[1]} × ${tr1(m[2].charAt(0).toUpperCase()+m[2].slice(1)).toLowerCase()} noted that day. If it is a duplicate, tap ✎ then « Delete this meal ».`],
 [/^Un (.+) est déjà noté ce jour-là \((.+)\)\. .*/,m=>`A ${tr1(m[1].charAt(0).toUpperCase()+m[1].slice(1)).toLowerCase()} is already noted that day (${m[2]}). Tap « Save » again to add a second one, or use ✎ Edit.`],
+[/^(\p{Extended_Pictographic}️?) (.+)$/u,m=>EN[m[2]]!=null?m[1]+' '+EN[m[2]]:null],
+[/^(.+) ↗$/,m=>EN[m[1]]!=null?EN[m[1]]+' ↗':null],
+[/^1 verre \((\d+) mL\)$/,m=>`1 glass (${m[1]} mL)`],[/^2 verres \((\d+) mL\)$/,m=>`2 glasses (${m[1]} mL)`],
+[/^(\d+) fois$/,m=>m[1]+(m[1]==='1'?' time':' times')],[/^(\d+) prises?$/,m=>m[1]+(m[1]==='1'?' dose':' doses')],
+[/^Eau · (.+)$/,m=>'Water · '+m[1]],[/^Énergie (\d)\/5$/,m=>`Energy ${m[1]}/5`],[/^nuit de (.+)$/,m=>'night of '+m[1]],
+[/^Noté avec le repas de (.+) \(heure exacte inconnue\)$/,m=>`Noted with the ${m[1]} meal (exact time unknown)`],
+[/^Resservi n° (\d+)$/,m=>'Second helping '+m[1]],[/^Photo de l'assiette (\d+)$/,m=>'Photo of plate '+m[1]],
+[/^Verre d'eau noté à (.+)\.$/,m=>`Glass of water noted at ${m[1]}.`],[/^Vous avez bu (.+) L ce jour-là\.$/,m=>`You drank ${m[1]} L that day.`],
+[/^Ce jour-là : (.+)\. Ce sont des pistes à surveiller sur plusieurs jours\.$/,m=>'That day: '+m[1].replace(/nuit courte \((.+?)\)/,'short night ($1)').replace(/(\d+) réveils dans la nuit/,'woke $1 times in the night').replace(/peu d'eau bue pour l'instant \((.+?)\)/,'little water so far ($1)').replace(/repas sauté \((.+?)\)/,(_,x)=>'skipped meal ('+x.split(', ').map(y=>tr1(y.charAt(0).toUpperCase()+y.slice(1)).toLowerCase()).join(', ')+')').replace(/sieste longue \((.+?)\)/,'long nap ($1)')+'. These are leads to watch over several days.'],
+[/^Vous dormez en moyenne (.+) par nuit$/,m=>`You sleep ${m[1]} a night on average`],
+[/^Vous notez en moyenne (.+) réveils par nuit\. .*/,m=>`You note ${m[1]} awakenings per night on average. Broken nights are tiring even when their length seems enough. If it continues, talk to your doctor.`],
+[/^Vous buvez en moyenne (.+) L par jour$/,m=>`You drink ${m[1]} L a day on average`],
+[/^(\d+) passages avec selles dures cette semaine$/,m=>`${m[1]} hard stools this week`],[/^(\d+) passages avec selles liquides cette semaine$/,m=>`${m[1]} liquid stools this week`],
+[/^(\d+) repas sautés en 7 jours( \(dont (\d+) petit-déjeuners?\))?$/,m=>`${m[1]} meals skipped in 7 days`+(m[2]?` (including ${m[3]} breakfast${m[3]>1?'s':''})`:'')],
+[/^(\d+) jours avec un thé après 17 h\. .*/,m=>`${m[1]} days with tea after 5 pm. Tea (green or black) contains theine, a stimulant like caffeine, which can delay falling asleep. In the evening, prefer an herbal tea.`],
+[/^(\d+) moments de grande fatigue notés cette semaine$/,m=>`${m[1]} moments of great tiredness noted this week`],
+[/^En moyenne (.+)\/5 après une nuit de moins de 6 h, contre (.+)\/5 après une nuit plus longue\.$/,m=>`On average ${m[1]}/5 after a night under 6 h, versus ${m[2]}/5 after a longer night.`],
 [/^Hier, (.+)$/,m=>'Yesterday, '+m[1]],
 [/^verres d'eau = (.+) L$/,m=>'glasses of water = '+m[1]+' L'],
 [/^Verre de (\d+) mL\. .*/,m=>'Glass of '+m[1]+' mL. Common guide: 1.5 to 2 L of drinks per day, a little more when it is hot.'],
@@ -619,10 +689,11 @@ const ENR=[
 [/^Version ([\d.]+), (\d+) décembre (\d{4})\. .*/,m=>`Version ${m[1]}, ${m[2]} December ${m[3]}. Updates install themselves when you open the app with internet.`],
 ];
 function tr1(s){return EN[s]??s}
+function trP(x){if(EN[x]!=null)return EN[x];for(const[re,f]of ENR){const m=x.match(re);if(m){const o=f(m);if(o!=null)return o}}return x}
 function trS(s){const t=s.trim();if(!t||!/[A-Za-zÀ-ÿ]/.test(t))return s;
   let o=EN[t];
   if(o==null)for(const[re,f]of ENR){const m=t.match(re);if(m){o=f(m);if(o!=null)break}}
-  if(o==null&&/ · |, /.test(t)){const p=t.split(/( · |, )/),q=p.map(x=>EN[x]??x);if(q.some((x,i)=>x!==p[i]))o=q.join('')}
+  if(o==null&&/ · |, /.test(t)){const p=t.split(/( · |, )/),q=p.map(x=>trP(x));if(q.some((x,i)=>x!==p[i]))o=q.join('')}
   if(o==null)return s;const a=s.match(/^\s*/)[0],b=s.match(/\s*$/)[0];return a+o+b}
 function trNode(root){if(LANG!=='en')return;
   const fix=el=>{for(const a of['placeholder','aria-label','title','alt']){const v=el.getAttribute?.(a);if(v){const n=trS(v);if(n!==v)el.setAttribute(a,n)}}};
@@ -640,7 +711,7 @@ const pad=n=>String(n).padStart(2,'0');
 const nowD=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 const guessType=t=>{const h=+t.slice(0,2);return h<11?TYPES[0]:h<16?TYPES[1]:h<18?TYPES[3]:TYPES[2]};
-let rows=[],editId=null,ing=[],items=[],meds=[],sel={type:'',prep:'',lieuType:'',sym:[],cuisson:[]},flt='tous',assets=true,photo=null,sample=null,days={},local=[];
+let rows=[],editId=null,ing=[],items=[],meds=[],sel={type:'',prep:'',lieuType:'',sym:[],cuisson:[]},flt='tous',assets=true,sample=null,days={},local=[];
 const isMeal=r=>r.kind!=='saute';
 const hasSym=r=>(r.sym||[]).some(s=>s!=='Aucun');
 const itemTxt=i=>i.n+(i.c?' ('+i.c.toLowerCase()+')':'');
@@ -701,7 +772,7 @@ function drawItems(){
     <select data-l="items" data-i="${i}" data-f="c" aria-label="Cuisson"><option value="">Cuisson…</option>${CUI.map(c=>`<option value="${esc(c)}"${c===it.c?' selected':''}>${esc(c)}</option>`).join('')}</select>
     <button type="button" class="x" data-rm="items" data-i="${i}" aria-label="Retirer">✕</button></div>`).join('');
 }
-function drawMeds(){
+function drawMeds(){if(!$('#medL'))return;
   $('#medL').innerHTML=meds.map((m,i)=>`<div class="li m"><input type="text" list="meds" data-l="meds" data-i="${i}" data-f="n" value="${esc(m.n)}" placeholder="Nom et dose" aria-label="Médicament ${i+1}">
     <input type="time" data-l="meds" data-i="${i}" data-f="h" value="${esc(m.h)}" aria-label="Heure de prise">
     <button type="button" class="x" data-rm="meds" data-i="${i}" aria-label="Retirer">✕</button></div>`).join('');
@@ -712,26 +783,26 @@ F.addEventListener('change',e=>{const t=e.target;if(!t.dataset.l)return;L[t.data
 F.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const a=L[b.dataset.rm]();a.splice(+b.dataset.i,1);
   if(b.dataset.rm==='items'){if(!items.length)items.push({n:'',c:''});drawItems()}else drawMeds()});
 $('#addItem').onclick=()=>{items.push({n:'',c:''});drawItems();$('#items').lastElementChild.querySelector('input').focus()};
-$('#addMed').onclick=()=>{meds.push({n:'',h:F.elements.t.value||nowT()});drawMeds();$('#medL').lastElementChild.querySelector('input').focus()};
 const firstItem=()=>$('#items input');
 
 /* photo */
 const purls={};const pUrl=id=>purls[id]||'';
+let phs=[];
+const pics=r=>r?.photos?.length?r.photos:r?.photo?[r.photo]:[];
 function drawPhoto(){
-  $('#ph').innerHTML=photo?`<img src="${esc(pUrl(photo))}" alt="Photo de l'assiette">`:'';
-  $('#phL').textContent=photo?'Changer la photo':'Ajouter une photo';
+  $('#ph').innerHTML=phs.map((id,i)=>`<figure><img src="${esc(pUrl(id))}" alt="Photo de l'assiette ${i+1}"><figcaption>${i?'Resservi n° '+i:'Première assiette'}</figcaption><button type="button" data-prm="${i}" aria-label="Retirer cette photo">✕</button></figure>`).join('');
+  $('#phL').textContent=phs.length?'+ Ajouter une autre photo':'Ajouter une photo';
   $('#phb').hidden=!assets;
-  $('#phH').textContent=photo?'':'Prenez la photo avant de manger : elle aide à se souvenir des portions.';
-  if(photo&&assets&&!$('#phRm')){const b=document.createElement('button');b.type='button';b.className='btn danger';b.id='phRm';b.textContent='Retirer';b.style.marginLeft='8px';b.onclick=()=>{photo=null;b.remove();drawPhoto()};$('#phb').after(b)}
-  if(!photo)$('#phRm')?.remove();
+  $('#phH').textContent=phs.length?'Resservie ? Ajoutez une photo de la deuxième assiette.':'Prenez la photo avant de manger : elle aide à se souvenir des portions.';
 }
+$('#ph').addEventListener('click',e=>{const b=e.target.closest('[data-prm]');if(b){phs.splice(+b.dataset.prm,1);drawPhoto()}});
 function shrink(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(),'image/jpeg',.82)};
   im.onerror=()=>{URL.revokeObjectURL(u);ok(file)};im.src=u})}
 $('#phIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!assets)return;
   $('#phL').textContent='Envoi…';
-  try{const b=await shrink(f);photo=await savePhoto(b);drawPhoto()}
+  try{const b=await shrink(f);phs.push(await savePhoto(b));drawPhoto()}
   catch(err){$('#phH').textContent=err?.message||"La photo n'a pas pu être envoyée.";$('#phL').textContent='Réessayer'}});
 
 /* form */
@@ -739,9 +810,9 @@ function resetForm(r){
   F.reset();editId=r?.id||null;dupOk=null;ing=[...(r?.ing||[])];
   items=r?.items?.length?r.items.map(i=>({...i})):r?.plat?[{n:r.plat,c:(r.cuisson||[])[0]||''}]:[{n:'',c:''}];
   meds=r?.meds?.length?r.meds.map(m=>({...m})):r?.med?[{n:r.med,h:r.medT||''}]:[];
-  sel={type:r?.type||'',pers:r?.pers||'',prep:r?.prep||'',lieuType:r?.lieuType||'',sym:[...(r?.sym||[])],cuisson:[...(r?.cuisson||[])]};photo=r?.photo||null;
+  sel={type:r?.type||'',pers:r?.pers||'',prep:r?.prep||'',lieuType:r?.lieuType||'',sym:[...(r?.sym||[])],cuisson:[...(r?.cuisson||[])]};phs=[...pics(r)];
   F.elements.d.value=r?.d||curD();F.elements.d.max=nowD();F.elements.t.value=r?.t||nowT();if(!r)sel.type=guessType(F.elements.t.value);
-  for(const k of['boi','lieu','quartier','prix','par','symT','gaz','selles','stress','notes','symAutre'])F.elements[k].value=r?.[k]??'';
+  for(const k of['boi','lieu','quartier','prix','par','symT','gaz','stress','notes','symAutre'])F.elements[k].value=r?.[k]??'';
   F.elements.int.value=r?.int??0;$('#intO').textContent=F.elements.int.value+'/10';
   $('#save').textContent=r?'Enregistrer les modifications':'Enregistrer le repas';
   $('#cancel').hidden=$('#del').hidden=!r;$('#askBtn').hidden=!(r&&sample&&isMeal(r));$('#del').dataset.armed='';$('#del').textContent='Supprimer';$('#editB').hidden=!r;$('#del2').dataset.armed='';$('#del2').textContent='🗑 Supprimer ce repas';
@@ -750,10 +821,11 @@ function resetForm(r){
 let dupOk=null;
 F.addEventListener('submit',async e=>{
   e.preventDefault();if($('#ingIn').value.trim())addIng($('#ingIn').value);
+  const old0=editId?rows.find(x=>x.id===editId):null;
   const its=items.map(i=>({n:i.n.trim(),c:i.c||''})).filter(i=>i.n),mds=meds.map(m=>({n:m.n.trim(),h:m.h||''})).filter(m=>m.n);
   const o={d:F.elements.d.value,t:F.elements.t.value,type:sel.type,pers:sel.pers,items:its,plat:its.map(i=>i.n).join(' + '),ing:[...ing],boi:F.elements.boi.value.trim(),prep:sel.prep,
     lieu:sel.prep==='achete'?F.elements.lieu.value.trim():'',lieuType:sel.prep==='achete'?sel.lieuType:'',quartier:sel.prep==='achete'?F.elements.quartier.value.trim():'',prix:sel.prep==='achete'&&F.elements.prix.value?+F.elements.prix.value:null,
-    par:sel.prep==='autre'?F.elements.par.value.trim():'',sym:[...sel.sym],int:hasSym(sel)?+F.elements.int.value:0,symT:F.elements.symT.value,gaz:F.elements.gaz.value,selles:F.elements.selles.value,stress:F.elements.stress.value,notes:F.elements.notes.value.trim(),cuisson:[...new Set(its.map(i=>i.c).filter(Boolean))],photo:photo||null,meds:mds,med:mds.map(m=>m.n).join(', '),medT:mds[0]?.h||'',symAutre:sel.sym.includes('Autre')?F.elements.symAutre.value.trim():'',ts:Date.now()};
+    par:sel.prep==='autre'?F.elements.par.value.trim():'',sym:[...sel.sym],int:hasSym(sel)?+F.elements.int.value:0,symT:F.elements.symT.value,gaz:F.elements.gaz.value,selles:old0?.selles||'',stress:F.elements.stress.value,notes:F.elements.notes.value.trim(),cuisson:[...new Set(its.map(i=>i.c).filter(Boolean))],photo:phs[0]||null,photos:[...phs],meds:mds,med:mds.map(m=>m.n).join(', '),medT:mds[0]?.h||'',symAutre:sel.sym.includes('Autre')?F.elements.symAutre.value.trim():'',ts:Date.now()};
   if(!o.plat&&!o.ing.length){firstItem()?.focus();status('Indiquez au moins un aliment.');return}
   if(!editId&&TYPES.slice(0,3).includes(o.type)){const dup=rows.find(x=>x.d===o.d&&x.type===o.type&&isMeal(x));
     if(dup&&dupOk!==dup.id){dupOk=dup.id;status(`Un ${o.type.toLowerCase()} est déjà noté ce jour-là (${dup.t}). Touchez encore « Enregistrer » pour en ajouter un deuxième, ou utilisez ✎ Modifier.`);$('#save').textContent='Enregistrer quand même';scrollTo({top:0,behavior:'smooth'});return}}
@@ -775,7 +847,12 @@ function openDB(){return new Promise((ok,ko)=>{const q=indexedDB.open('journal-r
   q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('items'))d.createObjectStore('items',{keyPath:'id'});if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos')};
   q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})}
 function tx(store,modeTx,fn){return new Promise((ok,ko)=>{const t=idb.transaction(store,modeTx),st=t.objectStore(store);let out;const q=fn(st);if(q)q.onsuccess=()=>out=q.result;t.oncomplete=()=>ok(out);t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)})}
-function split(all){rows=all.filter(r=>r.kind!=='day');days={};all.filter(r=>r.kind==='day').forEach(r=>days[r.d]=r)}
+const TRK=new Set(['eau','selle','med','energie']);let trk=[];
+function split(all){rows=all.filter(r=>r.kind!=='day'&&!TRK.has(r.kind));trk=all.filter(r=>TRK.has(r.kind));days={};all.filter(r=>r.kind==='day').forEach(r=>days[r.d]={...r});
+  const ml={};trk.filter(x=>x.kind==='eau').forEach(x=>ml[x.d]=(ml[x.d]||0)+(+x.ml||0));
+  for(const d of new Set([...Object.keys(days),...Object.keys(ml)])){days[d]=days[d]||{kind:'day',d};days[d].eau=(ml[d]||0)/glassMl()}}
+const dayTrk=(d,k)=>trk.filter(x=>x.d===d&&(!k||x.kind===k)).sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'));
+const eauL=d=>((days[d]?.eau||0)*glassMl()/1000);
 async function put(id,o){await tx('items','readwrite',st=>st.put({...o,id}));const i=local.findIndex(r=>r.id===id);if(i>=0)local[i]={...o,id};else local.push({...o,id});split(local);render()}
 async function putMany(list){await tx('items','readwrite',st=>{list.forEach(o=>st.put(o))});local=await tx('items','readonly',st=>st.getAll());split(local);render()}
 async function del(id){await tx('items','readwrite',st=>st.delete(id));local=local.filter(r=>r.id!==id);split(local);render()}
@@ -783,13 +860,26 @@ async function savePhoto(blob){const id='p'+Date.now().toString(36)+Math.random(
 async function loadPhotos(){const keys=await tx('photos','readonly',st=>st.getAllKeys());for(const k of keys){const b=await tx('photos','readonly',st=>st.get(k));if(b)purls[k]=URL.createObjectURL(b)}}
 function status(m){$('#status').textContent=m}
 
+/* reprise des anciennes saisies : eau, selles et médicaments passent dans le Suivi */
+const SELM=v=>/dure/i.test(v)?'Dures':/molle/i.test(v)?'Molles':/liquide/i.test(v)?'Liquides':'Normales';
+async function migrate(){const out=[],gm=glassMl(),now=Date.now();let k=0;const nid=()=>'t'+now.toString(36)+(k++).toString(36)+Math.random().toString(36).slice(2,5);
+  for(const r of local){
+    if(r.kind==='day'&&r.eau>0){for(let i=0;i<r.eau;i++)out.push({id:nid(),kind:'eau',d:r.d,t:'',ml:gm,note:'old',ts:now});out.push({...r,eau:0});continue}
+    if(r.kind)continue;let ch=false;const m={...r};
+    if(r.selles){if(r.selles!=='Non')out.push({id:nid(),kind:'selle',d:r.d,t:r.t||'',cons:SELM(r.selles),note:'meal:'+(r.t||''),ts:now});m.selles='';ch=true}
+    const ms=r.meds?.length?r.meds:r.med?[{n:r.med,h:r.medT||''}]:[];
+    if(ms.length){ms.filter(x=>x.n).forEach(x=>out.push({id:nid(),kind:'med',d:r.d,t:x.h||r.t||'',nom:x.n,ts:now}));m.meds=[];m.med='';m.medT='';ch=true}
+    if(ch)out.push(m)}
+  if(!out.length)return;
+  await tx('items','readwrite',st=>{out.forEach(o=>st.put(o))});local=await tx('items','readonly',st=>st.getAll())}
+
 /* jour actif : aujourd'hui ou un jour passé */
 let jour=null;
 const curD=()=>jour||nowD();
 const typT=t=>({[TYPES[0]]:'08:00',[TYPES[1]]:'13:00',[TYPES[2]]:'20:00'})[t]||'16:00';
 function setJour(d){const t=nowD();if(!d||d>t)d=t;jour=d===t?null:d;
   if(!editId&&F.elements.d)F.elements.d.value=curD();
-  tea=null;$('#teaBox').hidden=true;napSt=null;napEd=null;napR='';drawJour();drawToday()}
+  tea=null;$('#teaBox').hidden=true;napSt=null;napEd=null;napR='';kf=null;$('#kForm').hidden=true;$('#kTip').hidden=true;drawJour();drawToday();drawK()}
 function drawJour(){const d=curD(),t=nowD(),past=d<t;
   $('#jDate').value=d;$('#jDate').max=t;$('#jNext').disabled=!past;$('#jPast').hidden=!past;
   const y=new Date(t+'T12:00:00');y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+pad(y.getMonth()+1)+'-'+pad(y.getDate());
@@ -823,10 +913,8 @@ function drawToday(){
     const ix=TYPES.indexOf(t),[em,co]=SLOTI[ix];
     return`<div class="slot ${ate.length?'done':sk?'skip':''}" data-ty="${t}" style="--c:${co}"><span class="si" aria-hidden="true">${em}</span><div><b>${t}</b>${st}</div><div class="act">${act}</div></div>`}).join('')+snack;
   const dd=days[d]||{};
-  $('#drinkH').textContent=`Verre de ${glassMl()} mL. Repère courant : 1,5 à 2 L de boissons par jour, un peu plus quand il fait chaud.`;
-  const wp=Math.min(1,(dd.eau||0)*glassMl()/2000);
-  $('#drinks').innerHTML=`<div class="dr water" style="--p:${wp}"><span class="wave" aria-hidden="true"></span><button data-dk="eau" data-dv="-1" aria-label="Retirer">−</button><div style="text-align:center"><span class="di" aria-hidden="true">💧</span><b>${dd.eau||0}</b><span>verres d'eau = ${liters(dd.eau||0)} L</span></div><button data-dk="eau" data-dv="1" aria-label="Ajouter">+</button></div>
-    <div class="dr teaC"><div style="text-align:center;flex:1"><span class="di" aria-hidden="true">🍵</span><b>${teaN(dd)}</b><span>thés / tisanes</span></div><button id="teaOpen" aria-label="Ajouter un thé">+</button></div>`;
+  $('#drinkH').textContent='';
+  $('#drinks').innerHTML=`<div class="dr teaC" style="grid-column:1/-1"><div style="text-align:center;flex:1"><span class="di" aria-hidden="true">🍵</span><b>${teaN(dd)}</b><span>thés / tisanes</span></div><button id="teaOpen" aria-label="Ajouter un thé">+</button></div>`;
   $('#teaList').innerHTML=(dd.teas||[]).map((x,i)=>`<div class="tea"><div><b>${esc(x.t)}</b> · ${esc(x.n||'Thé')} · ${x.m==='maison'?'fait maison':'acheté'}<small>${esc((x.ing||[]).join(', ')||'Sans ingrédient noté')}</small></div><button data-tdel="${i}" aria-label="Supprimer ce thé">✕</button></div>`).join('');
   drawSleep(dd);setTitle();
 }
@@ -836,9 +924,9 @@ $('#slots').addEventListener('click',async e=>{const b=e.target.closest('button'
   else if(b.dataset.undo){await del(b.dataset.undo)}
   else if(b.dataset.edit){const m=rows.find(x=>x.id===b.dataset.edit);if(m){resetForm(m);$('#ftitle').scrollIntoView({behavior:'smooth'})}}});
 const dTimer={};
-function saveDay(patch){const d=curD(),id='day-'+d;const cur={kind:'day',d,eau:0,the:0,...(days[d]||{}),...patch};delete cur.id;days[d]=cur;
-  const i=local.findIndex(r=>r.id===id);if(i>=0)local[i]={...cur,id};else local.push({...cur,id});drawToday();
-  const snap={...cur};clearTimeout(dTimer[d]);dTimer[d]=setTimeout(()=>{delete dTimer[d];tx('items','readwrite',st=>st.put({...snap,id})).then(render).catch(()=>status("Échec de l'enregistrement."))},700)}
+function saveDay(patch){const d=curD(),id='day-'+d;const cur={kind:'day',d,the:0,...(days[d]||{}),...patch};delete cur.id;days[d]=cur;
+  const st={...cur,eau:0};const i=local.findIndex(r=>r.id===id);if(i>=0)local[i]={...st,id};else local.push({...st,id});drawToday();
+  const snap=st;clearTimeout(dTimer[d]);dTimer[d]=setTimeout(()=>{delete dTimer[d];tx('items','readwrite',st=>st.put({...snap,id})).then(render).catch(()=>status("Échec de l'enregistrement."))},700)}
 function drawSleep(dd){
   for(const el of document.querySelectorAll('#sleep .chips[data-sk]')){const k=el.dataset.sk;el.innerHTML=SLEEP[k].map(v=>`<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${dd[k]===v}">${esc(v)}</button>`).join('')}
   for(const el of document.querySelectorAll('#sleep input[data-sk]'))if(document.activeElement!==el)el.value=dd[el.dataset.sk]||'';
@@ -900,6 +988,117 @@ $('#teaList').addEventListener('click',e=>{const b=e.target.closest('[data-tdel]
 $('#drinks').addEventListener('click',e=>{const b=e.target.closest('[data-dk]');/* eau */if(!b)return;const d=curD(),k=b.dataset.dk;
   saveDay({[k]:Math.max(0,((days[d]||{})[k]||0)+ +b.dataset.dv)})});
 
+/* ===== Suivi : eau, selles, médicaments, énergie ===== */
+const SELC=[['Dures','🪨','Dures (en boules)'],['Normales','✅','Normales'],['Molles','🫧','Molles'],['Liquides','💦','Liquides']];
+const DOUL=['Aucune','Légère','Forte'];
+const ENV=[[1,'😩','Épuisée'],[2,'🥱','Fatiguée'],[3,'😐','Moyenne'],[4,'🙂','En forme'],[5,'⚡','Pleine forme']];
+const ENC=['Au réveil','Après un repas','Coup de barre','En fin de journée','Après la sieste'];
+const KIC={eau:'💧',selle:'🚽',med:'💊',energie:'⚡'};
+let kf=null;
+const fmtL=v=>(Math.round(v*100)/100).toString().replace('.',LANG==='en'?'.':',');
+function kNote(x){return x.note==='old'?'Ancien compteur : heure non notée':x.note?.startsWith('meal:')?'Noté avec le repas de '+x.note.slice(5)+' (heure exacte inconnue)':x.note||''}
+function trkTxt(x){
+  if(x.kind==='eau')return`Eau · ${x.ml} mL`;
+  if(x.kind==='selle')return`Selles · ${x.cons||'?'}${x.doul&&x.doul!=='Aucune'?' · douleur '+x.doul.toLowerCase():''}`;
+  if(x.kind==='med')return`${x.nom||'Médicament'}${x.dose?' · '+x.dose:''}`;
+  if(x.kind==='energie'){const e=ENV.find(v=>v[0]===x.niv);return`Énergie ${x.niv}/5${e?' · '+e[2]:''}${x.ctx?' · '+x.ctx.toLowerCase():''}`}
+  return''}
+function drawK(){const d=curD(),t=nowD(),past=d<t;
+  $('#kLab').textContent=$('#jLab').textContent;$('#kNext').disabled=!past;$('#kPast').hidden=!past;
+  const L=eauL(d);$('#qkEau').textContent=fmtL(L)+' L';
+  const se=dayTrk(d,'selle');$('#qkSel').textContent=se.length?se.length+' fois':'—';
+  const me=dayTrk(d,'med');$('#qkMed').textContent=me.length?me.length+' prise'+(me.length>1?'s':''):'—';
+  const en=dayTrk(d,'energie');$('#qkEn').textContent=en.length?en[en.length-1].niv+'/5':'—';
+  $('#eauNow').hidden=past;
+  $('#medsT').innerHTML=[...new Set(trk.filter(x=>x.kind==='med').map(x=>x.nom).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
+  drawTL()}
+function drawTL(){const d=curD(),dd=days[d]||{},ev=[];
+  dayTrk(d).forEach(x=>ev.push({t:x.t,ic:KIC[x.kind],tx:trkTxt(x),sub:kNote(x),k:x.id}));
+  rows.filter(r=>r.d===d).forEach(r=>ev.push(isMeal(r)?{t:r.t,ic:'🍽️',tx:(r.type||'Repas')+' · '+mealLabel(r),sub:hasSym(r)?symTxt(r)+(r.int?' · '+r.int+'/10':''):'',m:r.id}:{t:r.t,ic:'⏭️',tx:(r.type||'Repas')+' sauté',m:r.id}));
+  (dd.teas||[]).forEach(x=>ev.push({t:x.t,ic:'🍵',tx:(x.n||'Thé')+' · '+(x.m==='maison'?'fait maison':'acheté'),go:'add'}));
+  naps(dd).forEach(n=>ev.push({t:n.deb,ic:'😴',tx:'Sieste'+(durMin(n.deb,n.fin)!=null?' · '+hm(durMin(n.deb,n.fin)):''),sub:n.ress||'',go:'add'}));
+  if(dd.lever)ev.push({t:dd.lever,ic:'🌅',tx:'Réveil'+(nightMin(dd)!=null?' · nuit de '+hm(nightMin(dd)):''),sub:dd.reveil||'',go:'add'});
+  if(dd.coucher&&dd.coucher>'12:00')ev.push({t:dd.coucher,ic:'🌙',tx:'Coucher (veille)',go:'add'});
+  ev.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'));
+  $('#tl').innerHTML=ev.length?ev.map(e=>`<button type="button" class="tli"${e.k?` data-tk="${esc(e.k)}"`:e.m?` data-tm="${esc(e.m)}"`:` data-go="${e.go}"`}><span class="tlt">${esc(e.t||'—')}</span><span class="tle" aria-hidden="true">${e.ic}</span><span class="tlx"><b>${esc(e.tx)}</b>${e.sub?`<small>${esc(e.sub)}</small>`:''}</span></button>`).join(''):'<p class="empty sm">Rien de noté pour ce jour.</p>'}
+$('#tl').addEventListener('click',e=>{const b=e.target.closest('.tli');if(!b)return;
+  if(b.dataset.tk){const x=trk.find(y=>y.id===b.dataset.tk);if(x)kOpen(x.kind,x)}
+  else if(b.dataset.tm){const m=rows.find(x=>x.id===b.dataset.tm);if(m){resetForm(m);show('add');scrollTo(0,0)}}
+  else{show('add');scrollTo(0,0)}});
+function kOpen(kind,x){kf={kind,id:x?.id||null,v:x?{...x}:{kind}};
+  if(!x){if(kind==='eau')kf.v.ml=glassMl();if(kind==='energie')kf.v.niv=0}
+  $('#kfT').innerHTML=`<span class="ic">${KIC[kind]}</span>`+esc(x?'Modifier':({eau:"Ajouter de l'eau",selle:'Noter un passage aux toilettes',med:'Noter un médicament',energie:'Comment est mon énergie ?'})[kind]);
+  $('#kfH').value=x?.t||(jour?'':nowT());$('#kfDel').hidden=!x;$('#kfDel').dataset.armed='';$('#kfDel').textContent='Supprimer';
+  $('#kForm').hidden=false;$('#kTip').hidden=true;drawKF();$('#kForm').scrollIntoView({behavior:'smooth',block:'start'})}
+function chipsK(key,list,cur){return`<div class="chips" data-kk="${key}">${list.map(([v,ic,l])=>`<button type="button" class="chip" data-v="${esc(String(v))}" aria-pressed="${String(cur)===String(v)}">${ic?ic+' ':''}${esc(l)}</button>`).join('')}</div>`}
+function drawKF(){const v=kf.v;let h='';
+  if(kf.kind==='eau'){const g=glassMl();h=`<span class="lab sl">Quantité</span>`+chipsK('ml',[[g,'',`1 verre (${g} mL)`],[g*2,'',`2 verres (${g*2} mL)`],[500,'','½ litre (bouteille)'],[1000,'','1 litre']],v.ml)}
+  if(kf.kind==='selle')h=`<span class="lab sl">Consistance</span>`+chipsK('cons',SELC,v.cons)+`<span class="lab sl">Douleur ou effort</span>`+chipsK('doul',DOUL.map(x=>[x,'',x]),v.doul);
+  if(kf.kind==='med'){const fq={};trk.filter(x=>x.kind==='med'&&x.nom).forEach(x=>fq[x.nom]=(fq[x.nom]||0)+1);const top=Object.keys(fq).sort((a,b)=>fq[b]-fq[a]).slice(0,6);
+    h=`<label><span class="lab">Nom du médicament ou complément</span><input type="text" id="kfNom" list="medsT" value="${esc(v.nom||'')}" placeholder="ex. Spasfon"></label>${top.length?`<div class="sugg" id="kfTop">${top.map(x=>`<button type="button" data-nm="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>`:''}<label><span class="lab">Dose (facultatif)</span><input type="text" id="kfDose" value="${esc(v.dose||'')}" placeholder="ex. 2 comprimés"></label>`}
+  if(kf.kind==='energie')h=`<span class="lab sl">Niveau</span>`+chipsK('niv',ENV,v.niv)+`<span class="lab sl">À quel moment ?</span>`+chipsK('ctx',ENC.map(x=>[x,'',x]),v.ctx);
+  h+=`<label><span class="lab">Remarque (facultatif)</span><input type="text" id="kfNote" value="${esc(v.note&&v.note!=='old'&&!v.note.startsWith('meal:')?v.note:'')}" placeholder="${kf.kind==='energie'?'ex. tête lourde, envie de dormir':'ex. après le sport'}"></label>`;
+  $('#kfBody').innerHTML=h}
+$('#kfBody').addEventListener('click',e=>{const b=e.target.closest('[data-kk] .chip');if(b){const k=b.parentElement.dataset.kk;let v=b.dataset.v;if(k==='ml'||k==='niv')v=+v;kf.v[k]=kf.v[k]===v?(k==='ml'?kf.v[k]:''):v;keep();drawKF();return}
+  const n=e.target.closest('[data-nm]');if(n){$('#kfNom').value=n.dataset.nm;kf.v.nom=n.dataset.nm}});
+function keep(){if($('#kfNom'))kf.v.nom=$('#kfNom').value;if($('#kfDose'))kf.v.dose=$('#kfDose').value;if($('#kfNote'))kf.v.note=$('#kfNote').value}
+for(const b of document.querySelectorAll('#qk .qb'))b.onclick=()=>kOpen(b.dataset.k);
+$('#kfCancel').onclick=()=>{kf=null;$('#kForm').hidden=true};
+$('#kfDel').onclick=async()=>{const b=$('#kfDel');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirmer ?';return}await del(kf.id);kf=null;$('#kForm').hidden=true;status('Supprimé.')};
+$('#kfSave').onclick=async()=>{keep();const v=kf.v,t=$('#kfH').value;
+  if(!t){$('#kfH').focus();status("Indiquez l'heure.");return}
+  if(kf.kind==='selle'&&!v.cons){status('Choisissez la consistance.');return}
+  if(kf.kind==='med'&&!(v.nom||'').trim()){$('#kfNom').focus();status('Indiquez le nom du médicament.');return}
+  if(kf.kind==='energie'&&!v.niv){status('Choisissez un niveau.');return}
+  const o={...v,kind:kf.kind,d:kf.id?v.d:curD(),t,ts:Date.now()};delete o.id;if(o.nom)o.nom=o.nom.trim();
+  const keepNote=v.note;if(kf.id&&(trk.find(x=>x.id===kf.id)?.note||'').match(/^(old|meal:)/)&&!keepNote)o.note='';
+  await put(kf.id||'t'+newId().slice(1),o);const kind=kf.kind;kf=null;$('#kForm').hidden=true;status('Enregistré.');kTip(kind,o)};
+$('#eauNow').onclick=async()=>{await put('t'+newId().slice(1),{kind:'eau',d:nowD(),t:nowT(),ml:glassMl(),ts:Date.now()});status(`Verre d'eau noté à ${nowT()}.`);kTip('eau',{d:nowD()})};
+$('#kPrev').onclick=()=>{setJour(shiftD(curD(),-1))};$('#kNext').onclick=()=>{setJour(shiftD(curD(),1))};$('#kToday').onclick=()=>setJour(null);
+$('#goPistes').onclick=()=>{show('stat');setTimeout(()=>$('#pistes').scrollIntoView({behavior:'smooth'}),50)};
+
+/* conseils : sources fiables */
+const SRC={
+ fatigue:[['Fatigue (sante.fr)','https://www.sante.fr/fatigue'],['Que faire en cas de fatigue ? (Vidal)','https://www.vidal.fr/maladies/psychisme/fatigue/que-faire.html']],
+ sommeil:[['Insomnie (sante.fr)','https://www.sante.fr/insomnie'],['Quand le sommeil s\'en mêle (sante.fr)','https://www.sante.fr/la-sante-mentale-quand-le-sommeil-sen-mele']],
+ sieste:[['Durée idéale d\'une sieste (Allo Docteurs)','https://www.allodocteurs.fr/quelle-est-la-duree-ideale-dune-sieste-reparatrice-37919.html']],
+ eau:[["L'eau, indispensable (Vidal)",'https://www.vidal.fr/sante/nutrition/corps-aliments/eau-vivre.html']],
+ constip:[["Constipation de l'adulte (sante.fr)",'https://www.sante.fr/node/2055493'],['Soulager la constipation (Vidal)','https://www.vidal.fr/maladies/estomac-intestins/constipation-adulte/que-faire.html']],
+ diarr:[["Diarrhée de l'adulte (sante.fr)",'https://www.sante.fr/node/2055495'],['Que faire en cas de diarrhée ? (Vidal)','https://www.vidal.fr/maladies/estomac-intestins/diarrhee-adulte/que-faire.html']],
+ repas:[['Manger Bouger','https://www.mangerbouger.fr/']]};
+const lk=k=>SRC[k].map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join('');
+function tipBox(ic,t,p,k){return`<div class="pst"><span class="pi" aria-hidden="true">${ic}</span><div><b>${esc(t)}</b><p>${esc(p)}</p>${k?`<div class="lk"><span>En savoir plus :</span>${(Array.isArray(k)?k:[k]).map(lk).join('')}</div>`:''}</div></div>`}
+function kTip(kind,o){let h='';const d=o.d||curD(),dd=days[d]||{};
+  if(kind==='selle'&&o.cons==='Dures')h=tipBox('🪨','Selles dures','Buvez régulièrement dans la journée, privilégiez fruits, légumes et céréales complètes, et bougez un peu. Si cela dure plus de quelques semaines ou s\'accompagne de sang ou de fortes douleurs, consultez.','constip');
+  if(kind==='selle'&&o.cons==='Liquides')h=tipBox('💦','Selles liquides','Pensez d\'abord à boire davantage pour éviter de vous déshydrater. Consultez rapidement si cela dure plus de 2 à 3 jours, avec de la fièvre, du sang, ou une grande faiblesse.','diarr');
+  if(kind==='selle'&&o.doul==='Forte'&&!h)h=tipBox('⚠️','Douleur forte','Si les douleurs reviennent ou sont intenses, parlez-en à votre médecin, avec ce journal.',null);
+  if(kind==='energie'&&o.niv<=2){const c=[],n=nightMin(dd);if(n!=null&&n<420)c.push('nuit courte ('+hm(n)+')');if(dd.reveils>=2)c.push(dd.reveils+' réveils dans la nuit');const L=eauL(d);if(L<1)c.push('peu d\'eau bue pour l\'instant ('+fmtL(L)+' L)');
+    const sk=rows.filter(r=>r.d===d&&!isMeal(r)).map(r=>r.type.toLowerCase());if(sk.length)c.push('repas sauté ('+sk.join(', ')+')');if(napMin(dd)>60)c.push('sieste longue ('+hm(napMin(dd))+')');
+    h=tipBox('🔎','Fatigue notée',c.length?'Ce jour-là : '+c.join(', ')+'. Ce sont des pistes à surveiller sur plusieurs jours.':'Rien de particulier dans vos notes de ce jour. Continuez à noter : les liens apparaissent sur plusieurs jours.','fatigue')}
+  if(kind==='eau'){const L=eauL(d);h=L>=1.5?tipBox('🎉','Objectif atteint',`Vous avez bu ${fmtL(L)} L ce jour-là.`,null):''}
+  $('#kTip').innerHTML=h;$('#kTip').hidden=!h}
+function last7(){const a=[];for(let i=6;i>=0;i--)a.push(shiftD(nowD(),-i));return a}
+function pistes(){const D=last7(),P=[];const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const nights=D.map(d=>nightMin(days[d])).filter(x=>x!=null&&x>0);
+  if(nights.length>=3&&avg(nights)<420)P.push(['🌙','Vous dormez en moyenne '+hm(Math.round(avg(nights)))+' par nuit','Un adulte a en général besoin de 7 à 9 heures. Un manque de sommeil répété est une cause très fréquente de fatigue dans la journée. Essayez des heures de coucher et de lever régulières, et évitez les écrans juste avant de dormir.','sommeil']);
+  const rv=D.map(d=>days[d]?.reveils).filter(x=>x!=null);if(rv.length>=3&&avg(rv)>=2)P.push(['🔁','Nuits souvent interrompues','Vous notez en moyenne '+Math.round(avg(rv)*10)/10+' réveils par nuit. Des nuits hachées fatiguent même si leur durée paraît suffisante. Si cela dure, parlez-en à votre médecin.','sommeil']);
+  const nz=D.map(d=>napMin(days[d])).filter(x=>x);if(nz.length&&Math.max(...nz)>45)P.push(['😴','Siestes longues','Vous avez fait des siestes de plus de 45 minutes. Une sieste courte (20 à 30 minutes) repose sans gêner la nuit ; plus longue, elle peut rendre le réveil difficile et l\'endormissement du soir plus tardif.','sieste']);
+  const wd=D.filter(d=>dayTrk(d,'eau').length).map(eauL);if(wd.length>=2&&avg(wd)<1.5)P.push(['💧',"Vous buvez en moyenne "+fmtL(avg(wd))+' L par jour','Le repère courant est d\'environ 1,5 L de boissons par jour, plus quand il fait chaud. Un manque d\'eau peut donner de la fatigue et des maux de tête, et durcir les selles.','eau']);
+  const se=D.flatMap(d=>dayTrk(d,'selle'));const hard=se.filter(x=>x.cons==='Dures').length,liq=se.filter(x=>x.cons==='Liquides').length;
+  if(hard>=2)P.push(['🪨',hard+' passages avec selles dures cette semaine','L\'eau, les fibres (fruits, légumes, légumineuses) et l\'activité physique aident le transit. Consultez si cela dure ou s\'accompagne de sang ou de douleurs.','constip']);
+  if(liq>=2)P.push(['💦',liq+' passages avec selles liquides cette semaine','Buvez davantage pour compenser. Si cela dure plus de quelques jours, ou avec fièvre ou sang, consultez. Regardez aussi, dans l\'Analyse, les aliments souvent suivis de symptômes.','diarr']);
+  const skd=rows.filter(r=>!isMeal(r)&&D.includes(r.d));const bf=skd.filter(r=>r.type===TYPES[0]).length;
+  if(skd.length>=3)P.push(['⏭️',skd.length+' repas sautés en 7 jours'+(bf?' (dont '+bf+' petit-déjeuner'+(bf>1?'s':'')+')':''),'Sauter des repas peut provoquer des coups de fatigue et des fringales. Des repas à heures régulières aident à garder de l\'énergie.','repas']);
+  const late=D.filter(d=>(days[d]?.teas||[]).some(t=>t.t>='17:00'&&/thé|the\b|lipton|café|cafe|vert|noir/i.test(t.n||'thé')&&!/tisane|kinkéliba|citronnelle|bissap|gingembre/i.test(t.n||''))).length;
+  if(late>=2)P.push(['🍵','Thé en fin de journée',`${late} jours avec un thé après 17 h. Le thé (vert ou noir) contient de la théine, un excitant comme la caféine, qui peut retarder l'endormissement. Le soir, préférez une tisane.`,'sommeil']);
+  const en=D.flatMap(d=>dayTrk(d,'energie'));const low=en.filter(x=>x.niv<=2).length;
+  if(low>=3)P.push(['🔋',low+' moments de grande fatigue notés cette semaine','Notez aussi votre sommeil, vos repas et votre eau ces jours-là : l\'application vous montrera les liens. Si la fatigue dure plus de quelques semaines sans raison claire, parlez-en à votre médecin : un bilan peut en chercher la cause.','fatigue']);
+  const all=trk.filter(x=>x.kind==='energie');const g={c:[],o:[]};all.forEach(x=>{const n=nightMin(days[x.d]);if(n==null||n===0&&days[x.d]?.dormi!=='Pas du tout')return;(n<360?g.c:g.o).push(x.niv)});
+  if(g.c.length>=2&&g.o.length>=2&&avg(g.o)-avg(g.c)>=0.8)P.push(['📉','Votre énergie baisse après les nuits courtes',`En moyenne ${fmtL(avg(g.c))}/5 après une nuit de moins de 6 h, contre ${fmtL(avg(g.o))}/5 après une nuit plus longue.`,'sommeil']);
+  return P}
+function drawPistes(){const P=pistes();
+  $('#pistes').innerHTML=P.length?P.map(x=>tipBox(...x)).join(''):`<p class="empty sm">Pas encore de piste. Notez votre sommeil, votre eau, votre énergie et vos repas pendant quelques jours : les pistes apparaîtront ici.</p>`}
+
 /* conseils */
 async function advise(r){
   if(!isMeal(r))return;
@@ -909,10 +1108,11 @@ async function advise(r){
   const st={};rows.filter(isMeal).forEach(m=>foods(m).forEach(x=>{const k=x.toLowerCase();st[k]=st[k]||{l:x,n:0,s:0};st[k].n++;if(hasSym(m))st[k].s++}));
   const flag=Object.values(st).filter(o=>o.n>=2&&o.s/o.n>=.5).map(o=>`${o.l} (${o.s}/${o.n} repas suivis de symptômes)`).join(', ')||'aucun pour le moment';
   const dd=days[r.d]||{},sk=rows.filter(m=>m.d===r.d&&!isMeal(m)).map(m=>m.type).join(', ');
-  const meal=[`Moment : ${r.type||'?'} à ${r.t}`,`Aliments (avec cuisson) : ${mealLabel(r)||'-'}`,`Ingrédients : ${(r.ing||[]).join(', ')||'-'}`,`Médicaments pris : ${medTxt(r)||'aucun'}`,`Boissons : ${r.boi||'-'}`,`Plat prévu pour : ${r.pers?(r.pers==='1'?'elle seule':r.pers+' personnes, elle n\'en a mangé qu\'une part'):'non précisé'}`,
+  const meal=[`Moment : ${r.type||'?'} à ${r.t}`,`Aliments (avec cuisson) : ${mealLabel(r)||'-'}`,`Ingrédients : ${(r.ing||[]).join(', ')||'-'}`,`Médicaments notés ce jour : ${dayTrk(r.d,'med').map(x=>(x.t||'?')+' '+x.nom).join(', ')||'aucun'}`,`Boissons : ${r.boi||'-'}`,`Plat prévu pour : ${r.pers?(r.pers==='1'?'elle seule':r.pers+' personnes, elle n\'en a mangé qu\'une part'):'non précisé'}`,
     `Origine : ${r.prep==='moi'?'fait maison':r.prep==='achete'?'acheté'+(r.lieuType?' ('+r.lieuType+')':''):r.prep==='autre'?'préparé par quelqu\'un d\'autre':'-'}`,
     `Symptômes notés : ${hasSym(r)?symTxt(r)+' ('+r.int+'/10)':(r.sym||[]).includes('Aucun')?'aucun':'pas encore notés'}`,
-    `Aujourd'hui : ${liters(dd.eau||0)} L d'eau, ${teaN(dd)} thés ou tisanes${dd.teas?.length?' ('+dd.teas.map(t=>t.t+' '+(t.n||'thé')+(t.ing?.length?' avec '+t.ing.join(', '):'')+(t.m==='maison'?', fait maison':', acheté')).join(' ; ')+')':''}${sk?', repas sautés : '+sk:''}${nightMin(dd)!=null?', sommeil la nuit dernière : '+hm(nightMin(dd))+(dd.reveils?', '+dd.reveils+' réveil(s)':'')+(dd.reveil?', au réveil : '+dd.reveil.toLowerCase():''):''}${napMin(dd)?', sieste'+(naps(dd).length>1?'s ('+naps(dd).length+')':'')+' : '+hm(napMin(dd)):''}`].join('\n');
+    `Ce jour-là : selles ${dayTrk(r.d,'selle').map(x=>(x.t||'?')+' '+x.cons).join(', ')||'non notées'}, énergie ${dayTrk(r.d,'energie').map(x=>(x.t||'?')+' '+x.niv+'/5').join(', ')||'non notée'}`,
+    `Aujourd'hui : ${fmtL(eauL(r.d))} L d'eau, ${teaN(dd)} thés ou tisanes${dd.teas?.length?' ('+dd.teas.map(t=>t.t+' '+(t.n||'thé')+(t.ing?.length?' avec '+t.ing.join(', '):'')+(t.m==='maison'?', fait maison':', acheté')).join(' ; ')+')':''}${sk?', repas sautés : '+sk:''}${nightMin(dd)!=null?', sommeil la nuit dernière : '+hm(nightMin(dd))+(dd.reveils?', '+dd.reveils+' réveil(s)':'')+(dd.reveil?', au réveil : '+dd.reveil.toLowerCase():''):''}${napMin(dd)?', sieste'+(naps(dd).length>1?'s ('+naps(dd).length+')':'')+' : '+hm(napMin(dd)):''}`].join('\n');
   const prompt=`Tu es un conseiller en hygiène alimentaire, bienveillant et prudent. Une personne vivant à Abidjan (Côte d'Ivoire) tient un journal de ses repas pour comprendre des troubles digestifs (ballonnements, gaz, crampes, transit).
 
 Repas qu'elle vient de noter :
@@ -933,12 +1133,12 @@ $('#askBtn').onclick=()=>{const r=rows.find(x=>x.id===editId);if(r){resetForm();
 /* journal */
 function render(){
   const td=rows.filter(r=>r.d===nowD()&&isMeal(r)),dw=days[nowD()]||{};
-  $('#today').innerHTML=`<span class="pill"><i aria-hidden="true">🍽️</i><b>${td.length}</b> repas aujourd'hui</span><span class="pill"><i aria-hidden="true">💧</i><b>${dw.eau||0}</b> verres d'eau</span>`+(td.some(hasSym)?`<span class="pill warnp"><i aria-hidden="true">⚠️</i>Symptômes notés aujourd'hui</span>`:'');
+  $('#today').innerHTML=`<span class="pill"><i aria-hidden="true">🍽️</i><b>${td.length}</b> repas aujourd'hui</span><span class="pill"><i aria-hidden="true">💧</i><b>${fmtL(eauL(nowD()))} L</b> d'eau</span>`+(td.some(hasSym)?`<span class="pill warnp"><i aria-hidden="true">⚠️</i>Symptômes notés aujourd'hui</span>`:'');
   const hh=new Date().getHours();$('#hello').textContent=(hh<12?'Bonjour':hh<18?'Bon après-midi':'Bonsoir')+' · '+new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
   const lieux=[...new Set(rows.map(r=>r.lieu).filter(Boolean))],qs=[...new Set(rows.map(r=>r.quartier).filter(Boolean))];
   $('#lieux').innerHTML=lieux.map(x=>`<option value="${esc(x)}">`).join('');$('#quartiers').innerHTML=qs.map(x=>`<option value="${esc(x)}">`).join('');$('#platsL').innerHTML=[...new Set(rows.flatMap(r=>(r.items||[]).map(i=>i.n)))].map(x=>`<option value="${esc(x)}">`).join('');
-  $('#meds').innerHTML=[...new Set(rows.flatMap(r=>r.meds?.length?r.meds.map(m=>m.n):r.med?[r.med]:[]))].map(x=>`<option value="${esc(x)}">`).join('');
-  drawJour();drawToday();drawIng();drawLog();drawStat();
+  if($('#meds'))$('#meds').innerHTML=[...new Set(rows.flatMap(r=>r.meds?.length?r.meds.map(m=>m.n):r.med?[r.med]:[]))].map(x=>`<option value="${esc(x)}">`).join('');
+  drawJour();drawToday();drawK();drawIng();drawLog();drawStat();
 }
 const FL=[['tous','Tous'],['sym','Avec symptômes'],['moi','Fait maison'],['achete','Acheté'],['saute','Sautés']];
 function drawLog(){
@@ -951,17 +1151,18 @@ function drawLog(){
   const g={};list.forEach(r=>(g[r.d]=g[r.d]||[]).push(r));
   $('#days').innerHTML=Object.keys(g).map(d=>{
     const dt=new Date(d+'T12:00:00'),lab=dt.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
-    return`<div class="day"><h3>${esc(lab.charAt(0).toUpperCase()+lab.slice(1))}<span>${g[d].filter(isMeal).length} repas${days[d]?.eau?' · '+liters(days[d].eau)+' L d\'eau':''}${teaN(days[d])?' · '+teaN(days[d])+' thé':''}${nightMin(days[d])!=null?' · nuit '+hm(nightMin(days[d])):''}${napMin(days[d])?' · sieste '+hm(napMin(days[d])):''}</span></h3><button class="jb" data-jour="${esc(d)}">Compléter ce jour (eau, thé, sommeil, repas)</button>`+g[d].map(r=>{
+    return`<div class="day"><h3>${esc(lab.charAt(0).toUpperCase()+lab.slice(1))}<span>${g[d].filter(isMeal).length} repas${days[d]?.eau?' · '+fmtL(eauL(d))+' L d\'eau':''}${dayTrk(d,'selle').length?' · 🚽 '+dayTrk(d,'selle').length:''}${dayTrk(d,'med').length?' · 💊 '+dayTrk(d,'med').length:''}${teaN(days[d])?' · '+teaN(days[d])+' thé':''}${nightMin(days[d])!=null?' · nuit '+hm(nightMin(days[d])):''}${napMin(days[d])?' · sieste '+hm(napMin(days[d])):''}</span></h3><span class="jbs"><button class="jb" data-jour="${esc(d)}">Compléter ce jour</button><button class="jb" data-jtl="${esc(d)}">Voir la journée heure par heure</button></span>`+g[d].map(r=>{
       if(!isMeal(r))return`<button class="meal" data-id="${esc(r.id)}"><span class="h">${esc(r.t)}</span><span class="p">${esc(r.type||'Repas')} sauté</span><span class="b"><span class="bd s">Pas mangé</span></span></button>`;
       const src=r.prep==='moi'?'Fait maison':r.prep==='achete'?'Acheté'+(r.lieu?' · '+r.lieu:'')+(r.lieuType?' ('+r.lieuType+')':''):r.prep==='autre'?'Préparé par '+(r.par||'quelqu\'un'):'';
       const s=hasSym(r)?`<span class="bd s">${esc(symTxt(r))}${r.int?' · '+r.int+'/10':''}${r.symT?' · '+r.symT:''}</span>`:(r.sym||[]).includes('Aucun')?'<span class="bd ok">Aucun symptôme</span>':'';
       return`<button class="meal" data-id="${esc(r.id)}"><span class="h">${esc(r.t)}</span><span class="p">${esc(mealLabel(r))}</span>
-      <span class="m">${esc([r.type,r.items?.length?'':(r.cuisson||[]).join(', '),src,r.prix?r.prix+' FCFA':''].filter(Boolean).join(' · '))}</span>${r.photo?`<img class="th" loading="lazy" src="${esc(pUrl(r.photo))}" alt="">`:''}
-      <span class="b">${(r.ing||[]).map(x=>`<span class="bd">${esc(x)}</span>`).join('')}${r.boi?`<span class="bd">${esc(r.boi)}</span>`:''}${r.pers?`<span class="bd">👥 ${esc(persTxt(r.pers))}</span>`:''}${s}${medTxt(r)?`<span class="bd">Médicaments : ${esc(medTxt(r))}</span>`:''}${r.selles?`<span class="bd">Selles : ${esc(r.selles)}</span>`:''}</span></button>${r.conseil?`<details class="cs"><summary>Conseils</summary><p>${esc(r.conseil)}</p></details>`:''}`}).join('')+'</div>'}).join('');
+      <span class="m">${esc([r.type,r.items?.length?'':(r.cuisson||[]).join(', '),src,r.prix?r.prix+' FCFA':''].filter(Boolean).join(' · '))}</span>${pics(r).length?`<img class="th" loading="lazy" src="${esc(pUrl(pics(r)[0]))}" alt="">`:''}
+      <span class="b">${(r.ing||[]).map(x=>`<span class="bd">${esc(x)}</span>`).join('')}${r.boi?`<span class="bd">${esc(r.boi)}</span>`:''}${r.pers?`<span class="bd">👥 ${esc(persTxt(r.pers))}</span>`:''}${pics(r).length>1?`<span class="bd">📷 ${pics(r).length} photos</span>`:''}${s}${medTxt(r)?`<span class="bd">Médicaments : ${esc(medTxt(r))}</span>`:''}${r.selles?`<span class="bd">Selles : ${esc(r.selles)}</span>`:''}</span></button>${r.conseil?`<details class="cs"><summary>Conseils</summary><p>${esc(r.conseil)}</p></details>`:''}`}).join('')+'</div>'}).join('');
 }
 $('#q').addEventListener('input',drawLog);
 $('#flt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;drawLog()}});
-$('#days').addEventListener('click',e=>{const j=e.target.closest('[data-jour]');if(j){if(editId)resetForm();setJour(j.dataset.jour);show('add');scrollTo(0,0);return}
+$('#days').addEventListener('click',e=>{const jt=e.target.closest('[data-jtl]');if(jt){setJour(jt.dataset.jtl);show('trk');scrollTo(0,0);return}
+  const j=e.target.closest('[data-jour]');if(j){if(editId)resetForm();setJour(j.dataset.jour);show('add');scrollTo(0,0);return}
   const b=e.target.closest('.meal');if(!b)return;const r=rows.find(x=>x.id===b.dataset.id);if(r){resetForm(r);show('add');scrollTo(0,0)}});
 
 /* analyse */
@@ -979,19 +1180,23 @@ function drawCharts(){
   const sy=ds.map(d=>{const m=rows.filter(r=>r.d===d&&isMeal(r));return{lab:lab(d),v:Math.max(0,...m.filter(hasSym).map(r=>r.int||1))}});
   const ml=ds.map(d=>{const m=rows.filter(r=>r.d===d);return{lab:lab(d),v:m.filter(isMeal).length,v2:m.filter(r=>!isMeal(r)).length}});
   const th=ds.map(d=>({lab:lab(d),v:teaN(days[d])}));
+  const enc=ds.map(d=>{const e=dayTrk(d,'energie');return{lab:lab(d),v:e.length?Math.round(e.reduce((a,x)=>a+x.niv,0)/e.length*10)/10:0}});
+  const sec=ds.map(d=>{const e=dayTrk(d,'selle');return{lab:lab(d),v:e.filter(x=>x.cons!=='Liquides'&&x.cons!=='Dures').length,v2:e.filter(x=>x.cons==='Liquides'||x.cons==='Dures').length}});
   $('#charts').innerHTML=
+    colChart('Énergie','moyenne du jour, sur 5',enc,{min:5,c:'var(--mango)',fmt:x=>String(x.v).replace('.',',')})+
     colChart("Eau bue","litres par jour",w,{min:2,tg:1.5,fmt:x=>String(x.v).replace('.',','),lg:'<span><i style="background:var(--mango);height:2px"></i>repère 1,5 L</span>'})+
     colChart('Sommeil','heures par jour',sp,{min:8,tg:7,c2:'var(--mango)',fmt:x=>String(Math.round((x.v+(x.v2||0))*10)/10).replace('.',','),lg:'<span><i style="background:var(--leaf)"></i>nuit</span><span><i style="background:var(--mango)"></i>sieste</span><span>pointillés : 7 h</span>'})+
     colChart('Symptômes','intensité la plus forte du jour, sur 10',sy,{min:10,c:'var(--warn)'})+
     colChart('Repas','mangés et sautés',ml,{min:3,c2:'var(--warn)',fmt:x=>x.v+(x.v2?'+'+x.v2:''),lg:'<span><i style="background:var(--leaf)"></i>mangés</span><span><i style="background:var(--warn)"></i>sautés</span>'})+
-    colChart('Thés et tisanes','par jour',th,{min:3,c:'var(--mango)'});
+    colChart('Thés et tisanes','par jour',th,{min:3,c:'var(--mango)'})+
+    colChart('Selles','passages par jour',sec,{min:3,c2:'var(--warn)',fmt:x=>x.v+(x.v2?'+'+x.v2:''),lg:'<span><i style="background:var(--leaf)"></i>normales ou molles</span><span><i style="background:var(--warn)"></i>dures ou liquides</span>'});
 }
 function drawStat(){
-  drawCharts();
+  drawCharts();drawPistes();
   const ml=rows.filter(isMeal),n=ml.length,ns=ml.filter(hasSym).length,nm=ml.filter(r=>r.prep==='moi').length,nsk=rows.length-n;
   const dv=Object.values(days).filter(x=>x.eau),avg=dv.length?liters(dv.reduce((a,x)=>a+x.eau,0)/dv.length)+' L':'—';
   const sl=Object.values(days).map(nightMin).filter(x=>x!=null),sAvg=sl.length?hm(Math.round(sl.reduce((a,b)=>a+b,0)/sl.length)):'—';
-  $('#kpis').innerHTML=`<div class="kpi"><b>${n}</b><span>repas notés</span></div><div class="kpi"><b>${n?Math.round(ns/n*100):0}%</b><span>suivis de symptômes</span></div><div class="kpi"><b>${nsk}</b><span>repas sautés</span></div><div class="kpi"><b>${avg}</b><span>d'eau par jour en moyenne</span></div><div class="kpi"><b>${sAvg}</b><span>de sommeil en moyenne</span></div><div class="kpi"><b>${ml.filter(r=>isSnack(r.type)).length}</b><span>grignotages</span></div>`;
+  $('#kpis').innerHTML=`<div class="kpi"><b>${n}</b><span>repas notés</span></div><div class="kpi"><b>${n?Math.round(ns/n*100):0}%</b><span>suivis de symptômes</span></div><div class="kpi"><b>${nsk}</b><span>repas sautés</span></div><div class="kpi"><b>${avg}</b><span>d'eau par jour en moyenne</span></div><div class="kpi"><b>${sAvg}</b><span>de sommeil en moyenne</span></div><div class="kpi"><b>${ml.filter(r=>isSnack(r.type)).length}</b><span>grignotages</span></div><div class="kpi"><b>${(()=>{const e=trk.filter(x=>x.kind==='energie');return e.length?fmtL(Math.round(e.reduce((a,x)=>a+x.niv,0)/e.length*10)/10)+'/5':'—'})()}</b><span>d'énergie en moyenne</span></div>`;
   const grp={court:{n:0,s:0},ok:{n:0,s:0}};ml.forEach(r=>{const m=nightMin(days[r.d]);if(m==null)return;const g=m<360?grp.court:grp.ok;g.n++;if(hasSym(r))g.s++});
   bars($('#rSleep'),[['Nuit de moins de 6 h',grp.court],['Nuit de 6 h ou plus',grp.ok]].filter(x=>x[1].n).map(([l,o])=>[l,o.s/o.n,`${o.s}/${o.n} repas`]));
   const st={};rows.forEach(r=>foods(r).forEach(x=>{const k=x.toLowerCase();st[k]=st[k]||{l:x,n:0,s:0};st[k].n++;if(hasSym(r))st[k].s++}));
@@ -1003,16 +1208,18 @@ function drawStat(){
   const mx=Math.max(1,...Object.values(lc).map(o=>o.n));
   bars($('#rLieu'),Object.entries(lc).sort((a,b)=>b[1].n-a[1].n).slice(0,10).map(([l,o])=>[l,o.n/mx,`${o.n}× · ${o.s} sympt.`]),true);
 }
-const COLS=[['d','Date'],['t','Heure'],['type','Moment'],['plat','Plat'],['pers','Nombre de personnes'],['ing','Ingrédients'],['boi','Boissons'],['cuisson','Cuisson'],['prep','Préparé par'],['par','Par qui'],['lieu','Lieu d\'achat'],['lieuType','Type de lieu'],['quartier','Quartier'],['prix','Prix FCFA'],['sym','Symptômes'],['int','Intensité /10'],['symAutre','Autre symptôme'],['symT','Heure symptômes'],['gaz','Gaz évacués'],['med','Médicaments'],['medT','Heure médicament'],['selles','Selles'],['stress','Stress'],['notes','Remarques']];
+const COLS=[['d','Date'],['t','Heure'],['type','Moment'],['plat','Plat'],['pers','Nombre de personnes'],['ing','Ingrédients'],['boi','Boissons'],['cuisson','Cuisson'],['prep','Préparé par'],['par','Par qui'],['lieu','Lieu d\'achat'],['lieuType','Type de lieu'],['quartier','Quartier'],['prix','Prix FCFA'],['sym','Symptômes'],['int','Intensité /10'],['symAutre','Autre symptôme'],['symT','Heure symptômes'],['gaz','Gaz évacués'],['stress','Stress'],['notes','Remarques']];
 function csv(){const c=v=>{v=Array.isArray(v)?v.join(' + '):v??'';v=String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const pl={moi:'Moi-même',achete:'Acheté',autre:'Autre personne'};
-  return[COLS.map(x=>x[1]).join(';'),...[...rows].sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)).map(r=>COLS.map(([k])=>c(k==='plat'?(isMeal(r)?mealLabel(r):'Repas sauté'):k==='med'?medTxt(r):k==='medT'?'':k==='prep'?pl[r.prep]||'':r[k])).join(';'))].join('\n')}
+  return[COLS.map(x=>x[1]).join(';'),...[...rows].sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)).map(r=>COLS.map(([k])=>c(k==='plat'?(isMeal(r)?mealLabel(r):'Repas sauté'):k==='prep'?pl[r.prep]||'':r[k])).join(';'))].join('\n')
+    +'\n\nSuivi (eau, selles, médicaments, énergie)\nDate;Heure;Type;Détail;Remarque\n'+[...trk].sort((a,b)=>(a.d+(a.t||'')).localeCompare(b.d+(b.t||''))).map(x=>[x.d,x.t||'',{eau:'Eau',selle:'Selles',med:'Médicament',energie:'Énergie'}[x.kind],trkTxt(x),kNote(x)].map(c).join(';')).join('\n')
+    +'\n\nSommeil et eau par jour\nDate;Nuit;Réveils;Au réveil;Siestes;Eau (L)\n'+Object.keys(days).sort().map(d=>{const x=days[d];return[d,nightMin(x)!=null?hm(nightMin(x)):'',x.reveils??'',x.reveil||'',napMin(x)?hm(napMin(x)):'',eauL(d)?fmtL(eauL(d)):''].map(c).join(';')}).join('\n')}
 $('#copy').onclick=async()=>{const t=csv(),p=$('#csv');p.textContent=t;p.hidden=false;
   try{await navigator.clipboard.writeText(t);$('#copy').textContent='Copié ✓'}catch(e){$('#copy').textContent='Sélectionnez le texte ci-dessous pour copier'}
   setTimeout(()=>$('#copy').textContent='Copier le journal (CSV)',2500)};
 
 /* nav */
-function show(v){for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-selected',b.dataset.v===v);for(const s of['add','log','stat','set'])$('#v-'+s).hidden=s!==v}
+function show(v){for(const b of document.querySelectorAll('.tab'))b.setAttribute('aria-selected',b.dataset.v===v);for(const s of['add','trk','log','stat','set'])$('#v-'+s).hidden=s!==v}
 document.querySelector('[role=tablist]').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){show(b.dataset.v);scrollTo({top:0,behavior:'smooth'})}});
 
 resetForm();render();
@@ -1065,6 +1272,7 @@ function parseCSV(t){const out=[];let row=[],v='',q=false;for(let i=0;i<t.length
   if(v||row.length){row.push(v);out.push(row)}return out.filter(r=>r.some(x=>x.trim()))}
 async function importCSV(t){
   const rs=parseCSV(t.trim());if(rs.length<2)return cm('Aucune ligne à importer.');
+  {const cut=rs.findIndex((x,i)=>i>0&&x.every(v=>!String(v).trim()));if(cut>0)rs.length=cut}
   const head=rs[0].map(h=>h.trim()),idx=l=>head.indexOf(l),g=(r,l)=>{const i=idx(l);return i<0?'':(r[i]||'').trim()};
   if(idx('Date')<0||idx('Heure')<0)return cm("Ce texte ne ressemble pas à l'export du journal.");
   const lst=v=>v?v.split(' + ').map(x=>x.trim()).filter(Boolean):[];
@@ -1093,7 +1301,7 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 (async()=>{
   try{idb=await openDB();local=await tx('items','readonly',st=>st.getAll());
     try{if(navigator.storage?.persist)await navigator.storage.persist()}catch(e){}
-    await loadPhotos();split(local);status('Vos repas sont gardés sur ce téléphone. Pensez à faire une sauvegarde de temps en temps (onglet Réglages).');render();drawPhoto()}
+    await loadPhotos();await migrate();split(local);status('Vos repas sont gardés sur ce téléphone. Pensez à faire une sauvegarde de temps en temps (onglet Réglages).');render();drawPhoto()}
   catch(e){status("Impossible d'ouvrir le stockage de ce navigateur. Évitez le mode navigation privée.")}
 })();
 }
