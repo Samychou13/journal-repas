@@ -212,6 +212,7 @@ textarea{min-height:76px;resize:vertical}
   </details>
   <form id="f" autocomplete="off">
     <h2 class="sec" id="ftitle">Nouveau repas</h2>
+    <div class="editb" id="editB" hidden><span>Vous modifiez un repas déjà enregistré. Si c'est un doublon, vous pouvez l'effacer.</span><button type="button" class="btn danger sm" id="del2">🗑 Supprimer ce repas</button></div>
     <div class="row">
       <label><span class="lab">Date</span><input type="date" name="d" required></label>
       <label><span class="lab">Heure de prise</span><input type="time" name="t" required></label>
@@ -397,7 +398,7 @@ ol.steps{margin:0;padding-left:1.2em}ol.steps li{margin:4px 0}
     <label class="btn ghost fbtn">Choisir un fichier CSV<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></label>
     <p class="msg" id="csvMsg"></p>
   </div>
-  <p class="hint" style="text-align:center">Version 1.5.2, 15 décembre 2026. Les mises à jour s'installent toutes seules à l'ouverture, avec internet.</p>
+  <p class="hint" style="text-align:center">Version 1.5.3, 15 décembre 2026. Les mises à jour s'installent toutes seules à l'ouverture, avec internet.</p>
 </section>
 </main>
 <style>
@@ -518,6 +519,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--mango);box-shadow:0 0
 .view .sec{border:0;padding-top:0}
 .card{background:var(--card);border-radius:22px;box-shadow:var(--sh)}
 pre{background:var(--card)}
+.editb{background:light-dark(#fff1ec,#33201a);border-radius:16px;padding:12px;margin:0 0 14px;display:grid;gap:10px;font-size:14px}
+.editb .btn,.danger{background:var(--card)!important}
+.slot small.dupw{color:var(--warn);font-weight:600;margin-top:2px}
+.slot small.dupw::before{content:"⚠️ "}
 @media (prefers-reduced-motion:reduce){.fl,.st path,.dr .wave::before,.empty::before{animation:none!important}}
 </style>
 
@@ -584,13 +589,15 @@ const EN={
 "Ajoutez votre clé API dans l'onglet Réglages pour recevoir des conseils après chaque repas.":"Add your API key in the Settings tab to get advice after each meal.","Je regarde votre repas…":"Looking at your meal…","Votre clé API est refusée : vérifiez-la dans Réglages.":"Your API key was rejected: check it in Settings.","Pas de connexion internet : les conseils reviendront une fois connecté.":"No internet connection: advice will come back once you are online.",
 "Clé effacée.":"Key deleted.","Clé enregistrée. Les conseils s'afficheront après chaque repas.":"Key saved. Advice will appear after each meal.","Clé refusée : vérifiez-la.":"Key rejected: please check it.","Collez votre clé dans le champ.":"Paste your key in the field.","Enregistrez d'abord une clé.":"Save a key first.","Test en cours…":"Testing…","La clé fonctionne.":"The key works.","Pas de connexion internet.":"No internet connection.","Impossible d'enregistrer la clé sur cet appareil.":"Could not save the key on this device.",
 "Ce fichier n'est pas une sauvegarde valide.":"This file is not a valid backup.","Ce texte ne ressemble pas à l'export du journal.":"This text does not look like the journal export.","Aucune ligne à importer.":"No rows to import.","L'import a échoué.":"Import failed.","La sauvegarde a échoué.":"Backup failed.","Envoi annulé.":"Sending cancelled.","Préparation…":"Preparing…","Choisissez « Drive » pour la garder dans Google Drive.":"Choose « Drive » to keep it in Google Drive.",
-"Rien de nouveau à importer (ces repas sont déjà dans le journal).":"Nothing new to import (these meals are already in the journal).","La photo n'a pas pu être envoyée.":"The photo could not be uploaded.","Réessayer":"Try again","Impossible d'ouvrir le stockage de ce navigateur. Évitez le mode navigation privée.":"Could not open this browser's storage. Avoid private browsing mode.","Repas sauté":"Skipped meal","Pour combien de personnes ?":"For how many people?","Si le plat (ou la photo) était pour plusieurs personnes, indiquez combien : on saura que vous n'en avez mangé qu'une part.":"If the dish (or the photo) was for several people, say how many: we will know you only ate a share of it.","Moi seule":"Just me","2 personnes":"2 people","3 personnes":"3 people","4 personnes":"4 people","5 ou plus":"5 or more","Pour moi seule":"Just for me","✎ Modifier":"✎ Edit","✕ Retirer « pas mangé »":"✕ Remove « skipped »","Mes repas":"My meals","Ma sieste":"My nap","Modifier la sieste":"Edit the nap","Enregistrer la sieste":"Save the nap","Sieste enregistrée. Avez-vous fait une autre sieste ce jour-là ?":"Nap saved. Did you take another nap that day?","Non, c'est tout":"No, that's all","Oui, en ajouter une":"Yes, add one","+ Ajouter une autre sieste":"+ Add another nap","Ressenti non noté":"Feeling not noted","Modifier cette sieste":"Edit this nap","Supprimer cette sieste":"Delete this nap","Sieste enregistrée.":"Nap saved.","Indiquez au moins l'heure de la sieste.":"Enter at least the time of the nap.","Compléter ce jour (eau, thé, sommeil, repas)":"Complete this day (water, tea, sleep, meals)"
+"Rien de nouveau à importer (ces repas sont déjà dans le journal).":"Nothing new to import (these meals are already in the journal).","La photo n'a pas pu être envoyée.":"The photo could not be uploaded.","Réessayer":"Try again","Impossible d'ouvrir le stockage de ce navigateur. Évitez le mode navigation privée.":"Could not open this browser's storage. Avoid private browsing mode.","Repas sauté":"Skipped meal","Vous modifiez un repas déjà enregistré. Si c'est un doublon, vous pouvez l'effacer.":"You are editing a meal already saved. If it is a duplicate, you can delete it.","🗑 Supprimer ce repas":"🗑 Delete this meal","Toucher encore pour confirmer":"Tap again to confirm","Enregistrer quand même":"Save anyway","Pour combien de personnes ?":"For how many people?","Si le plat (ou la photo) était pour plusieurs personnes, indiquez combien : on saura que vous n'en avez mangé qu'une part.":"If the dish (or the photo) was for several people, say how many: we will know you only ate a share of it.","Moi seule":"Just me","2 personnes":"2 people","3 personnes":"3 people","4 personnes":"4 people","5 ou plus":"5 or more","Pour moi seule":"Just for me","✎ Modifier":"✎ Edit","✕ Retirer « pas mangé »":"✕ Remove « skipped »","Mes repas":"My meals","Ma sieste":"My nap","Modifier la sieste":"Edit the nap","Enregistrer la sieste":"Save the nap","Sieste enregistrée. Avez-vous fait une autre sieste ce jour-là ?":"Nap saved. Did you take another nap that day?","Non, c'est tout":"No, that's all","Oui, en ajouter une":"Yes, add one","+ Ajouter une autre sieste":"+ Add another nap","Ressenti non noté":"Feeling not noted","Modifier cette sieste":"Edit this nap","Supprimer cette sieste":"Delete this nap","Sieste enregistrée.":"Nap saved.","Indiquez au moins l'heure de la sieste.":"Enter at least the time of the nap.","Compléter ce jour (eau, thé, sommeil, repas)":"Complete this day (water, tea, sleep, meals)"
 };
 const ENR=[
 [/^(Nouveau repas|Modifier le repas)( · ([^]+?))?( du (.+))?$/,m=>(m[1]==='Nouveau repas'?'New meal':'Edit the meal')+(m[3]?' · '+tr1(m[3]):'')+(m[5]?' on '+m[5]:'')],
 [/^Sieste n° (\d+)$/,m=>'Nap no. '+m[1]],[/^(Bonjour|Bon après-midi|Bonsoir) · (.+)$/,m=>({Bonjour:'Good morning','Bon après-midi':'Good afternoon',Bonsoir:'Good evening'})[m[1]]+' · '+m[2]],
 [/^✎ Modifier (.+)$/,m=>'✎ Edit '+m[1]],
 [/^👥 Pour moi seule$/,()=>'👥 Just for me'],[/^👥 Pour (.+) personnes( ou plus)?$/,m=>'👥 For '+m[1]+' people'+(m[2]?' or more':'')],
+[/^(\d+) (.+)s notés ce jour-là\. .*/,m=>`${m[1]} × ${tr1(m[2].charAt(0).toUpperCase()+m[2].slice(1)).toLowerCase()} noted that day. If it is a duplicate, tap ✎ then « Delete this meal ».`],
+[/^Un (.+) est déjà noté ce jour-là \((.+)\)\. .*/,m=>`A ${tr1(m[1].charAt(0).toUpperCase()+m[1].slice(1)).toLowerCase()} is already noted that day (${m[2]}). Tap « Save » again to add a second one, or use ✎ Edit.`],
 [/^Hier, (.+)$/,m=>'Yesterday, '+m[1]],
 [/^verres d'eau = (.+) L$/,m=>'glasses of water = '+m[1]+' L'],
 [/^Verre de (\d+) mL\. .*/,m=>'Glass of '+m[1]+' mL. Common guide: 1.5 to 2 L of drinks per day, a little more when it is hot.'],
@@ -729,7 +736,7 @@ $('#phIn').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
 
 /* form */
 function resetForm(r){
-  F.reset();editId=r?.id||null;ing=[...(r?.ing||[])];
+  F.reset();editId=r?.id||null;dupOk=null;ing=[...(r?.ing||[])];
   items=r?.items?.length?r.items.map(i=>({...i})):r?.plat?[{n:r.plat,c:(r.cuisson||[])[0]||''}]:[{n:'',c:''}];
   meds=r?.meds?.length?r.meds.map(m=>({...m})):r?.med?[{n:r.med,h:r.medT||''}]:[];
   sel={type:r?.type||'',pers:r?.pers||'',prep:r?.prep||'',lieuType:r?.lieuType||'',sym:[...(r?.sym||[])],cuisson:[...(r?.cuisson||[])]};photo=r?.photo||null;
@@ -737,9 +744,10 @@ function resetForm(r){
   for(const k of['boi','lieu','quartier','prix','par','symT','gaz','selles','stress','notes','symAutre'])F.elements[k].value=r?.[k]??'';
   F.elements.int.value=r?.int??0;$('#intO').textContent=F.elements.int.value+'/10';
   $('#save').textContent=r?'Enregistrer les modifications':'Enregistrer le repas';
-  $('#cancel').hidden=$('#del').hidden=!r;$('#askBtn').hidden=!(r&&sample&&isMeal(r));$('#del').dataset.armed='';$('#del').textContent='Supprimer';
+  $('#cancel').hidden=$('#del').hidden=!r;$('#askBtn').hidden=!(r&&sample&&isMeal(r));$('#del').dataset.armed='';$('#del').textContent='Supprimer';$('#editB').hidden=!r;$('#del2').dataset.armed='';$('#del2').textContent='🗑 Supprimer ce repas';
   chips();drawIng();drawPhoto();drawItems();drawMeds();
 }
+let dupOk=null;
 F.addEventListener('submit',async e=>{
   e.preventDefault();if($('#ingIn').value.trim())addIng($('#ingIn').value);
   const its=items.map(i=>({n:i.n.trim(),c:i.c||''})).filter(i=>i.n),mds=meds.map(m=>({n:m.n.trim(),h:m.h||''})).filter(m=>m.n);
@@ -747,6 +755,9 @@ F.addEventListener('submit',async e=>{
     lieu:sel.prep==='achete'?F.elements.lieu.value.trim():'',lieuType:sel.prep==='achete'?sel.lieuType:'',quartier:sel.prep==='achete'?F.elements.quartier.value.trim():'',prix:sel.prep==='achete'&&F.elements.prix.value?+F.elements.prix.value:null,
     par:sel.prep==='autre'?F.elements.par.value.trim():'',sym:[...sel.sym],int:hasSym(sel)?+F.elements.int.value:0,symT:F.elements.symT.value,gaz:F.elements.gaz.value,selles:F.elements.selles.value,stress:F.elements.stress.value,notes:F.elements.notes.value.trim(),cuisson:[...new Set(its.map(i=>i.c).filter(Boolean))],photo:photo||null,meds:mds,med:mds.map(m=>m.n).join(', '),medT:mds[0]?.h||'',symAutre:sel.sym.includes('Autre')?F.elements.symAutre.value.trim():'',ts:Date.now()};
   if(!o.plat&&!o.ing.length){firstItem()?.focus();status('Indiquez au moins un aliment.');return}
+  if(!editId&&TYPES.slice(0,3).includes(o.type)){const dup=rows.find(x=>x.d===o.d&&x.type===o.type&&isMeal(x));
+    if(dup&&dupOk!==dup.id){dupOk=dup.id;status(`Un ${o.type.toLowerCase()} est déjà noté ce jour-là (${dup.t}). Touchez encore « Enregistrer » pour en ajouter un deuxième, ou utilisez ✎ Modifier.`);$('#save').textContent='Enregistrer quand même';scrollTo({top:0,behavior:'smooth'});return}}
+  dupOk=null;
   const id=editId||newId(),wasNew=!editId,old=rows.find(x=>x.id===editId);if(old?.conseil&&old.plat===o.plat)o.conseil=old.conseil;
   $('#save').disabled=true;
   try{await put(id,o);status(editId?'Repas modifié.':'Repas enregistré.');resetForm();show('log');if(wasNew)advise({id,...o})}
@@ -754,6 +765,7 @@ F.addEventListener('submit',async e=>{
   $('#save').disabled=false;
 });
 $('#cancel').onclick=()=>{resetForm();show('log')};
+$('#del2').onclick=()=>{const b=$('#del2');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Toucher encore pour confirmer';return}$('#del').dataset.armed='1';$('#del').click()};
 $('#del').onclick=async()=>{const b=$('#del');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirmer ?';return}
   try{await del(editId);status('Repas supprimé.');resetForm();show('log')}catch(e){status('Suppression impossible.')}};
 
@@ -805,9 +817,9 @@ function drawToday(){
   const snack=`<div class="slot ${sn.length?'done':''}" data-ty="${TYPES[3]}" style="--c:${SLOTI[3][1]}"><span class="si" aria-hidden="true">${SLOTI[3][0]}</span><div><b>Grignotage</b>${sn.length?`<small class="ok">${sn.length} fois : ${esc(sn.map(r=>r.t).join(', '))}</small>`:'<small>Rien noté</small>'}</div><div class="act">${sn.map(m=>`<button class="btn ghost sm" data-edit="${esc(m.id)}">✎ ${esc(m.t)}</button>`).join('')}<button class="btn primary sm" data-ate="${TYPES[3]}">+ Ajouter</button></div></div>`;
   $('#slots').innerHTML=TYPES.slice(0,3).map(t=>{
     const m=rows.filter(r=>r.d===d&&r.type===t);const ate=m.filter(isMeal),sk=m.find(r=>!isMeal(r));
-    const st=ate.length?`<small class="ok">Mangé à ${esc(ate.map(r=>r.t).join(', '))}</small>`:sk?`<small>Pas mangé${sk.t&&!jour?' (noté à '+esc(sk.t)+')':''}</small>`:'<small>Pas encore noté</small>';
+    const st=ate.length?`<small class="ok">Mangé à ${esc(ate.map(r=>r.t).join(', '))}</small>${ate.length>1?`<small class="dupw">${ate.length} ${t.toLowerCase()}s notés ce jour-là. Si c'est un doublon, touchez ✎ puis « Supprimer ce repas ».</small>`:''}`:sk?`<small>Pas mangé${sk.t&&!jour?' (noté à '+esc(sk.t)+')':''}</small>`:'<small>Pas encore noté</small>';
     const act=sk&&!ate.length?`<button class="btn ghost sm" data-undo="${esc(sk.id)}">✕ Retirer « pas mangé »</button><button class="btn primary sm" data-ate="${t}">J'ai mangé</button>`:
-      `${ate.length?ate.map(m=>`<button class="btn ghost sm" data-edit="${esc(m.id)}">✎ Modifier${ate.length>1?' '+esc(m.t):''}</button>`).join(''):`<button class="btn ghost sm" data-skip="${t}">Pas mangé</button>`}<button class="btn primary sm" data-ate="${t}">${ate.length?'+ Ajouter':"J'ai mangé"}</button>`;
+      `${ate.length?ate.map(m=>`<button class="btn ghost sm" data-edit="${esc(m.id)}">✎ Modifier${ate.length>1?' '+esc(m.t)+' · '+esc((m.plat||'').slice(0,18)):''}</button>`).join(''):`<button class="btn ghost sm" data-skip="${t}">Pas mangé</button>`}<button class="btn primary sm" data-ate="${t}">${ate.length?'+ Ajouter':"J'ai mangé"}</button>`;
     const ix=TYPES.indexOf(t),[em,co]=SLOTI[ix];
     return`<div class="slot ${ate.length?'done':sk?'skip':''}" data-ty="${t}" style="--c:${co}"><span class="si" aria-hidden="true">${em}</span><div><b>${t}</b>${st}</div><div class="act">${act}</div></div>`}).join('')+snack;
   const dd=days[d]||{};
