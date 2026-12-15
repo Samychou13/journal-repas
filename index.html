@@ -363,7 +363,7 @@ ol.steps{margin:0;padding-left:1.2em}ol.steps li{margin:4px 0}
     <label class="btn ghost fbtn">Choisir un fichier CSV<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></label>
     <p class="msg" id="csvMsg"></p>
   </div>
-  <p class="hint" style="text-align:center">Version 1.4, 15 décembre 2026. Les mises à jour s'installent toutes seules à l'ouverture, avec internet.</p>
+  <p class="hint" style="text-align:center">Version 1.4.1, 15 décembre 2026. Les mises à jour s'installent toutes seules à l'ouverture, avec internet.</p>
 </section>
 </main>
 
@@ -373,7 +373,7 @@ const TYPES=['Petit-déjeuner','Déjeuner','Dîner','Grignotage / collation'];
 const isSnack=t=>t===TYPES[3]||t==='Collation';
 const PREP=[['moi','Moi-même'],['achete','Acheté'],['autre',"Quelqu'un d'autre"]];
 const LT=['Maquis','Restaurant','Vendeuse de rue','Cantine','Supermarché','Boulangerie','Livraison'];
-const CUI=['Frit','Braisé / grillé','Bouilli','En sauce','Vapeur','Au four','Cru','Réchauffé','Fumé'];
+const CUI=['Frit','Braisé / grillé','Bouilli','Bouilli et pilé','En sauce','Vapeur','Au four','Cru','Réchauffé','Fumé'];
 const SYM=['Aucun','Douleurs / crampes','Ballonnements','Gaz bloqués','Gaz','Brûlures','Nausée','Diarrhée','Constipation','Fatigue','Autre'];
 const QUAL=['Bonne','Moyenne','Mauvaise'];
 const SLEEP={dormi:['Oui','Très peu','Pas du tout'],rendormie:['Oui, facilement','Difficilement','Non'],reveil:['Reposée','Un peu fatiguée','Très fatiguée'],qualite:QUAL,sieste:['Oui','Non'],siesteRess:['Reposée','Un peu fatiguée','Très fatiguée','Lourde']};
@@ -395,7 +395,7 @@ const EN={
 "Sommeil":"Sleep","Ai-je dormi cette nuit ?":"Did I sleep last night?","Oui":"Yes","Très peu":"Very little","Pas du tout":"Not at all","Couchée à":"Went to bed at","Levée à":"Got up at","Réveils pendant la nuit":"Times I woke up during the night",
 "Après le premier réveil, je me suis rendormie…":"After first waking, I fell back asleep…","Oui, facilement":"Yes, easily","Difficilement":"With difficulty","Non":"No","Au réveil, je me sentais":"On waking, I felt","Reposée":"Rested","Un peu fatiguée":"A bit tired","Très fatiguée":"Very tired",
 "Qualité de la nuit":"Quality of the night","Bonne":"Good","Moyenne":"Average","Mauvaise":"Poor","Ai-je dormi dans la journée ?":"Did I sleep during the day?","Endormie à":"Fell asleep at","Réveillée à":"Woke up at","Après la sieste, je me sentais":"After the nap, I felt","Lourde":"Heavy",
-"Nouveau repas":"New meal","Modifier le repas":"Edit the meal","Date":"Date","Heure de prise":"Time eaten","Moment":"Meal","Ce que j'ai mangé":"What I ate","Cuisson…":"Cooking…","Cuisson":"Cooking","Frit":"Fried","Braisé / grillé":"Braised / grilled","Bouilli":"Boiled","En sauce":"In sauce","Vapeur":"Steamed","Au four":"Baked","Cru":"Raw","Réchauffé":"Reheated","Fumé":"Smoked",
+"Nouveau repas":"New meal","Modifier le repas":"Edit the meal","Date":"Date","Heure de prise":"Time eaten","Moment":"Meal","Ce que j'ai mangé":"What I ate","Cuisson…":"Cooking…","Cuisson":"Cooking","Frit":"Fried","Braisé / grillé":"Braised / grilled","Bouilli":"Boiled","Bouilli et pilé":"Boiled and pounded","En sauce":"In sauce","Vapeur":"Steamed","Au four":"Baked","Cru":"Raw","Réchauffé":"Reheated","Fumé":"Smoked",
 "+ Ajouter un aliment":"+ Add a food","Un aliment par ligne, avec sa cuisson : par exemple « Igname » bouillie, puis « Mayonnaise ».":"One food per line, with how it was cooked: for example boiled « Yam », then « Mayonnaise ».",
 "Ingrédients (facultatif)":"Ingredients (optional)","Boissons":"Drinks","Photo de l'assiette":"Photo of the plate","Ajouter une photo":"Add a photo","Changer la photo":"Change the photo","Prenez la photo avant de manger : elle aide à se souvenir des portions.":"Take the photo before eating: it helps you remember the portions.",
 "Préparation":"Preparation","Qui l'a préparé ?":"Who prepared it?","Moi-même":"Myself","Acheté":"Bought","Quelqu'un d'autre":"Someone else","Autre personne":"Someone else","Où je l'ai acheté":"Where I bought it","Type d'endroit":"Type of place","Type de lieu":"Type of place","Lieu d'achat":"Place of purchase",
@@ -538,7 +538,7 @@ F.addEventListener('change',e=>{const t=e.target;if(!t.dataset.l)return;L[t.data
 F.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const a=L[b.dataset.rm]();a.splice(+b.dataset.i,1);
   if(b.dataset.rm==='items'){if(!items.length)items.push({n:'',c:''});drawItems()}else drawMeds()});
 $('#addItem').onclick=()=>{items.push({n:'',c:''});drawItems();$('#items').lastElementChild.querySelector('input').focus()};
-$('#addMed').onclick=()=>{meds.push({n:'',h:nowT()});drawMeds();$('#medL').lastElementChild.querySelector('input').focus()};
+$('#addMed').onclick=()=>{meds.push({n:'',h:F.elements.t.value||nowT()});drawMeds();$('#medL').lastElementChild.querySelector('input').focus()};
 const firstItem=()=>$('#items input');
 
 /* photo */
@@ -628,6 +628,8 @@ for(const b of document.querySelectorAll('#lang [data-lang]')){b.setAttribute('a
   ord=parts.filter(p=>['day','month','year'].includes(p.type)).map(p=>p.type).join('/');
   if(LANG==='fr'&&ord!=='day/month/year'){const nm={day:'jour',month:'mois',year:'année'},sm=parts.map(p=>p.value).join('');
     $('#jHint').textContent=`La date s'affiche au format de votre téléphone (${ord.split('/').map(x=>nm[x]).join('/')}) : le 15 décembre 2026 s'écrit ${sm}.`;$('#jHint').hidden=false}}catch(e){}})();
+let lastT='';F.elements.t.addEventListener('focus',e=>{lastT=e.target.value});
+F.elements.t.addEventListener('change',e=>{const v=e.target.value;if(lastT&&v&&meds.some(m=>m.h===lastT)){meds.forEach(m=>{if(m.h===lastT)m.h=v});drawMeds()}lastT=v});
 F.elements.d.addEventListener('change',e=>{if(!editId&&e.target.value)setJour(e.target.value)});
 /* aujourd'hui */
 const newId=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
