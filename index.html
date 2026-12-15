@@ -234,6 +234,10 @@ textarea{min-height:76px;resize:vertical}
       <label class="btn ghost phb" id="phb"><input type="file" accept="image/*" id="phIn" hidden><span id="phL">Ajouter une photo</span></label>
       <p class="hint" id="phH"></p>
     </fieldset>
+    <fieldset><legend>Pour combien de personnes ?</legend>
+      <div class="chips" data-one="pers"></div>
+      <p class="hint">Si le plat (ou la photo) était pour plusieurs personnes, indiquez combien : on saura que vous n'en avez mangé qu'une part.</p>
+    </fieldset>
 
     <h2 class="sec">Préparation</h2>
     <fieldset><legend>Qui l'a préparé ?</legend><div class="chips" data-one="prep"></div></fieldset>
@@ -393,7 +397,7 @@ ol.steps{margin:0;padding-left:1.2em}ol.steps li{margin:4px 0}
     <label class="btn ghost fbtn">Choisir un fichier CSV<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></label>
     <p class="msg" id="csvMsg"></p>
   </div>
-  <p class="hint" style="text-align:center">Version 1.5.1, 15 décembre 2026. Les mises à jour s'installent toutes seules à l'ouverture, avec internet.</p>
+  <p class="hint" style="text-align:center">Version 1.5.2, 15 décembre 2026. Les mises à jour s'installent toutes seules à l'ouverture, avec internet.</p>
 </section>
 </main>
 <style>
@@ -527,6 +531,8 @@ const CUI=['Frit','Braisé / grillé','Bouilli','Bouilli et pilé','En sauce','V
 const SYM=['Aucun','Douleurs / crampes','Ballonnements','Gaz bloqués','Gaz','Brûlures','Nausée','Diarrhée','Constipation','Fatigue','Autre'];
 const QUAL=['Bonne','Moyenne','Mauvaise'];
 const SLEEP={dormi:['Oui','Très peu','Pas du tout'],rendormie:['Oui, facilement','Difficilement','Non'],reveil:['Reposée','Un peu fatiguée','Très fatiguée'],qualite:QUAL,sieste:['Oui','Non'],siesteRess:['Reposée','Un peu fatiguée','Très fatiguée','Lourde']};
+const PERS=[['1','Moi seule'],['2','2 personnes'],['3','3 personnes'],['4','4 personnes'],['5+','5 ou plus']];
+const persTxt=v=>v==='1'?'Pour moi seule':v?'Pour '+(v==='5+'?'5 personnes ou plus':v+' personnes'):'';
 const TEA_ING=['Citronnelle','Gingembre','Kinkéliba','Menthe','Cannelle','Citron','Miel','Sucre','Lait','Clou de girofle','Moringa','Bissap','Thé vert'];
 const teaN=dd=>dd?.teas?dd.teas.length:(dd?.the||0);
 const naps=dd=>dd?.sieste!=='Oui'?[]:dd.siestes?dd.siestes:dd.siesteDeb||dd.siesteFin?[{deb:dd.siesteDeb||'',fin:dd.siesteFin||'',ress:dd.siesteRess||''}]:[];
@@ -578,12 +584,13 @@ const EN={
 "Ajoutez votre clé API dans l'onglet Réglages pour recevoir des conseils après chaque repas.":"Add your API key in the Settings tab to get advice after each meal.","Je regarde votre repas…":"Looking at your meal…","Votre clé API est refusée : vérifiez-la dans Réglages.":"Your API key was rejected: check it in Settings.","Pas de connexion internet : les conseils reviendront une fois connecté.":"No internet connection: advice will come back once you are online.",
 "Clé effacée.":"Key deleted.","Clé enregistrée. Les conseils s'afficheront après chaque repas.":"Key saved. Advice will appear after each meal.","Clé refusée : vérifiez-la.":"Key rejected: please check it.","Collez votre clé dans le champ.":"Paste your key in the field.","Enregistrez d'abord une clé.":"Save a key first.","Test en cours…":"Testing…","La clé fonctionne.":"The key works.","Pas de connexion internet.":"No internet connection.","Impossible d'enregistrer la clé sur cet appareil.":"Could not save the key on this device.",
 "Ce fichier n'est pas une sauvegarde valide.":"This file is not a valid backup.","Ce texte ne ressemble pas à l'export du journal.":"This text does not look like the journal export.","Aucune ligne à importer.":"No rows to import.","L'import a échoué.":"Import failed.","La sauvegarde a échoué.":"Backup failed.","Envoi annulé.":"Sending cancelled.","Préparation…":"Preparing…","Choisissez « Drive » pour la garder dans Google Drive.":"Choose « Drive » to keep it in Google Drive.",
-"Rien de nouveau à importer (ces repas sont déjà dans le journal).":"Nothing new to import (these meals are already in the journal).","La photo n'a pas pu être envoyée.":"The photo could not be uploaded.","Réessayer":"Try again","Impossible d'ouvrir le stockage de ce navigateur. Évitez le mode navigation privée.":"Could not open this browser's storage. Avoid private browsing mode.","Repas sauté":"Skipped meal","✎ Modifier":"✎ Edit","✕ Retirer « pas mangé »":"✕ Remove « skipped »","Mes repas":"My meals","Ma sieste":"My nap","Modifier la sieste":"Edit the nap","Enregistrer la sieste":"Save the nap","Sieste enregistrée. Avez-vous fait une autre sieste ce jour-là ?":"Nap saved. Did you take another nap that day?","Non, c'est tout":"No, that's all","Oui, en ajouter une":"Yes, add one","+ Ajouter une autre sieste":"+ Add another nap","Ressenti non noté":"Feeling not noted","Modifier cette sieste":"Edit this nap","Supprimer cette sieste":"Delete this nap","Sieste enregistrée.":"Nap saved.","Indiquez au moins l'heure de la sieste.":"Enter at least the time of the nap.","Compléter ce jour (eau, thé, sommeil, repas)":"Complete this day (water, tea, sleep, meals)"
+"Rien de nouveau à importer (ces repas sont déjà dans le journal).":"Nothing new to import (these meals are already in the journal).","La photo n'a pas pu être envoyée.":"The photo could not be uploaded.","Réessayer":"Try again","Impossible d'ouvrir le stockage de ce navigateur. Évitez le mode navigation privée.":"Could not open this browser's storage. Avoid private browsing mode.","Repas sauté":"Skipped meal","Pour combien de personnes ?":"For how many people?","Si le plat (ou la photo) était pour plusieurs personnes, indiquez combien : on saura que vous n'en avez mangé qu'une part.":"If the dish (or the photo) was for several people, say how many: we will know you only ate a share of it.","Moi seule":"Just me","2 personnes":"2 people","3 personnes":"3 people","4 personnes":"4 people","5 ou plus":"5 or more","Pour moi seule":"Just for me","✎ Modifier":"✎ Edit","✕ Retirer « pas mangé »":"✕ Remove « skipped »","Mes repas":"My meals","Ma sieste":"My nap","Modifier la sieste":"Edit the nap","Enregistrer la sieste":"Save the nap","Sieste enregistrée. Avez-vous fait une autre sieste ce jour-là ?":"Nap saved. Did you take another nap that day?","Non, c'est tout":"No, that's all","Oui, en ajouter une":"Yes, add one","+ Ajouter une autre sieste":"+ Add another nap","Ressenti non noté":"Feeling not noted","Modifier cette sieste":"Edit this nap","Supprimer cette sieste":"Delete this nap","Sieste enregistrée.":"Nap saved.","Indiquez au moins l'heure de la sieste.":"Enter at least the time of the nap.","Compléter ce jour (eau, thé, sommeil, repas)":"Complete this day (water, tea, sleep, meals)"
 };
 const ENR=[
 [/^(Nouveau repas|Modifier le repas)( · ([^]+?))?( du (.+))?$/,m=>(m[1]==='Nouveau repas'?'New meal':'Edit the meal')+(m[3]?' · '+tr1(m[3]):'')+(m[5]?' on '+m[5]:'')],
 [/^Sieste n° (\d+)$/,m=>'Nap no. '+m[1]],[/^(Bonjour|Bon après-midi|Bonsoir) · (.+)$/,m=>({Bonjour:'Good morning','Bon après-midi':'Good afternoon',Bonsoir:'Good evening'})[m[1]]+' · '+m[2]],
 [/^✎ Modifier (.+)$/,m=>'✎ Edit '+m[1]],
+[/^👥 Pour moi seule$/,()=>'👥 Just for me'],[/^👥 Pour (.+) personnes( ou plus)?$/,m=>'👥 For '+m[1]+' people'+(m[2]?' or more':'')],
 [/^Hier, (.+)$/,m=>'Yesterday, '+m[1]],
 [/^verres d'eau = (.+) L$/,m=>'glasses of water = '+m[1]+' L'],
 [/^Verre de (\d+) mL\. .*/,m=>'Glass of '+m[1]+' mL. Common guide: 1.5 to 2 L of drinks per day, a little more when it is hot.'],
@@ -646,7 +653,7 @@ function setTitle(){const d=F.elements.d.value,ty=sel.type?(sel.type===TYPES[3]?
   for(const el of document.querySelectorAll('#slots .slot'))el.classList.toggle('on',!editId&&!!sel.type&&el.dataset.ty===sel.type)}
 function chips(){
   const one=(k,list)=>{const el=F.querySelector(`[data-one=${k}]`);el.innerHTML=list.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${sel[k]===v}">${esc(l)}</button>`}).join('')};
-  one('type',TYPES);one('prep',PREP);one('lieuType',LT);
+  one('type',TYPES);one('pers',PERS);one('prep',PREP);one('lieuType',LT);
   const many=(k,list)=>F.querySelector(`[data-many=${k}]`).innerHTML=list.map(s=>`<button type="button" class="chip" data-v="${esc(s)}" aria-pressed="${sel[k].includes(s)}">${esc(s)}</button>`).join('');
   many('sym',SYM);
   F.querySelector('[data-if=symA]').hidden=!sel.sym.includes('Autre');
@@ -725,7 +732,7 @@ function resetForm(r){
   F.reset();editId=r?.id||null;ing=[...(r?.ing||[])];
   items=r?.items?.length?r.items.map(i=>({...i})):r?.plat?[{n:r.plat,c:(r.cuisson||[])[0]||''}]:[{n:'',c:''}];
   meds=r?.meds?.length?r.meds.map(m=>({...m})):r?.med?[{n:r.med,h:r.medT||''}]:[];
-  sel={type:r?.type||'',prep:r?.prep||'',lieuType:r?.lieuType||'',sym:[...(r?.sym||[])],cuisson:[...(r?.cuisson||[])]};photo=r?.photo||null;
+  sel={type:r?.type||'',pers:r?.pers||'',prep:r?.prep||'',lieuType:r?.lieuType||'',sym:[...(r?.sym||[])],cuisson:[...(r?.cuisson||[])]};photo=r?.photo||null;
   F.elements.d.value=r?.d||curD();F.elements.d.max=nowD();F.elements.t.value=r?.t||nowT();if(!r)sel.type=guessType(F.elements.t.value);
   for(const k of['boi','lieu','quartier','prix','par','symT','gaz','selles','stress','notes','symAutre'])F.elements[k].value=r?.[k]??'';
   F.elements.int.value=r?.int??0;$('#intO').textContent=F.elements.int.value+'/10';
@@ -736,7 +743,7 @@ function resetForm(r){
 F.addEventListener('submit',async e=>{
   e.preventDefault();if($('#ingIn').value.trim())addIng($('#ingIn').value);
   const its=items.map(i=>({n:i.n.trim(),c:i.c||''})).filter(i=>i.n),mds=meds.map(m=>({n:m.n.trim(),h:m.h||''})).filter(m=>m.n);
-  const o={d:F.elements.d.value,t:F.elements.t.value,type:sel.type,items:its,plat:its.map(i=>i.n).join(' + '),ing:[...ing],boi:F.elements.boi.value.trim(),prep:sel.prep,
+  const o={d:F.elements.d.value,t:F.elements.t.value,type:sel.type,pers:sel.pers,items:its,plat:its.map(i=>i.n).join(' + '),ing:[...ing],boi:F.elements.boi.value.trim(),prep:sel.prep,
     lieu:sel.prep==='achete'?F.elements.lieu.value.trim():'',lieuType:sel.prep==='achete'?sel.lieuType:'',quartier:sel.prep==='achete'?F.elements.quartier.value.trim():'',prix:sel.prep==='achete'&&F.elements.prix.value?+F.elements.prix.value:null,
     par:sel.prep==='autre'?F.elements.par.value.trim():'',sym:[...sel.sym],int:hasSym(sel)?+F.elements.int.value:0,symT:F.elements.symT.value,gaz:F.elements.gaz.value,selles:F.elements.selles.value,stress:F.elements.stress.value,notes:F.elements.notes.value.trim(),cuisson:[...new Set(its.map(i=>i.c).filter(Boolean))],photo:photo||null,meds:mds,med:mds.map(m=>m.n).join(', '),medT:mds[0]?.h||'',symAutre:sel.sym.includes('Autre')?F.elements.symAutre.value.trim():'',ts:Date.now()};
   if(!o.plat&&!o.ing.length){firstItem()?.focus();status('Indiquez au moins un aliment.');return}
@@ -890,7 +897,7 @@ async function advise(r){
   const st={};rows.filter(isMeal).forEach(m=>foods(m).forEach(x=>{const k=x.toLowerCase();st[k]=st[k]||{l:x,n:0,s:0};st[k].n++;if(hasSym(m))st[k].s++}));
   const flag=Object.values(st).filter(o=>o.n>=2&&o.s/o.n>=.5).map(o=>`${o.l} (${o.s}/${o.n} repas suivis de symptômes)`).join(', ')||'aucun pour le moment';
   const dd=days[r.d]||{},sk=rows.filter(m=>m.d===r.d&&!isMeal(m)).map(m=>m.type).join(', ');
-  const meal=[`Moment : ${r.type||'?'} à ${r.t}`,`Aliments (avec cuisson) : ${mealLabel(r)||'-'}`,`Ingrédients : ${(r.ing||[]).join(', ')||'-'}`,`Médicaments pris : ${medTxt(r)||'aucun'}`,`Boissons : ${r.boi||'-'}`,
+  const meal=[`Moment : ${r.type||'?'} à ${r.t}`,`Aliments (avec cuisson) : ${mealLabel(r)||'-'}`,`Ingrédients : ${(r.ing||[]).join(', ')||'-'}`,`Médicaments pris : ${medTxt(r)||'aucun'}`,`Boissons : ${r.boi||'-'}`,`Plat prévu pour : ${r.pers?(r.pers==='1'?'elle seule':r.pers+' personnes, elle n\'en a mangé qu\'une part'):'non précisé'}`,
     `Origine : ${r.prep==='moi'?'fait maison':r.prep==='achete'?'acheté'+(r.lieuType?' ('+r.lieuType+')':''):r.prep==='autre'?'préparé par quelqu\'un d\'autre':'-'}`,
     `Symptômes notés : ${hasSym(r)?symTxt(r)+' ('+r.int+'/10)':(r.sym||[]).includes('Aucun')?'aucun':'pas encore notés'}`,
     `Aujourd'hui : ${liters(dd.eau||0)} L d'eau, ${teaN(dd)} thés ou tisanes${dd.teas?.length?' ('+dd.teas.map(t=>t.t+' '+(t.n||'thé')+(t.ing?.length?' avec '+t.ing.join(', '):'')+(t.m==='maison'?', fait maison':', acheté')).join(' ; ')+')':''}${sk?', repas sautés : '+sk:''}${nightMin(dd)!=null?', sommeil la nuit dernière : '+hm(nightMin(dd))+(dd.reveils?', '+dd.reveils+' réveil(s)':'')+(dd.reveil?', au réveil : '+dd.reveil.toLowerCase():''):''}${napMin(dd)?', sieste'+(naps(dd).length>1?'s ('+naps(dd).length+')':'')+' : '+hm(napMin(dd)):''}`].join('\n');
@@ -938,7 +945,7 @@ function drawLog(){
       const s=hasSym(r)?`<span class="bd s">${esc(symTxt(r))}${r.int?' · '+r.int+'/10':''}${r.symT?' · '+r.symT:''}</span>`:(r.sym||[]).includes('Aucun')?'<span class="bd ok">Aucun symptôme</span>':'';
       return`<button class="meal" data-id="${esc(r.id)}"><span class="h">${esc(r.t)}</span><span class="p">${esc(mealLabel(r))}</span>
       <span class="m">${esc([r.type,r.items?.length?'':(r.cuisson||[]).join(', '),src,r.prix?r.prix+' FCFA':''].filter(Boolean).join(' · '))}</span>${r.photo?`<img class="th" loading="lazy" src="${esc(pUrl(r.photo))}" alt="">`:''}
-      <span class="b">${(r.ing||[]).map(x=>`<span class="bd">${esc(x)}</span>`).join('')}${r.boi?`<span class="bd">${esc(r.boi)}</span>`:''}${s}${medTxt(r)?`<span class="bd">Médicaments : ${esc(medTxt(r))}</span>`:''}${r.selles?`<span class="bd">Selles : ${esc(r.selles)}</span>`:''}</span></button>${r.conseil?`<details class="cs"><summary>Conseils</summary><p>${esc(r.conseil)}</p></details>`:''}`}).join('')+'</div>'}).join('');
+      <span class="b">${(r.ing||[]).map(x=>`<span class="bd">${esc(x)}</span>`).join('')}${r.boi?`<span class="bd">${esc(r.boi)}</span>`:''}${r.pers?`<span class="bd">👥 ${esc(persTxt(r.pers))}</span>`:''}${s}${medTxt(r)?`<span class="bd">Médicaments : ${esc(medTxt(r))}</span>`:''}${r.selles?`<span class="bd">Selles : ${esc(r.selles)}</span>`:''}</span></button>${r.conseil?`<details class="cs"><summary>Conseils</summary><p>${esc(r.conseil)}</p></details>`:''}`}).join('')+'</div>'}).join('');
 }
 $('#q').addEventListener('input',drawLog);
 $('#flt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;drawLog()}});
@@ -984,7 +991,7 @@ function drawStat(){
   const mx=Math.max(1,...Object.values(lc).map(o=>o.n));
   bars($('#rLieu'),Object.entries(lc).sort((a,b)=>b[1].n-a[1].n).slice(0,10).map(([l,o])=>[l,o.n/mx,`${o.n}× · ${o.s} sympt.`]),true);
 }
-const COLS=[['d','Date'],['t','Heure'],['type','Moment'],['plat','Plat'],['ing','Ingrédients'],['boi','Boissons'],['cuisson','Cuisson'],['prep','Préparé par'],['par','Par qui'],['lieu','Lieu d\'achat'],['lieuType','Type de lieu'],['quartier','Quartier'],['prix','Prix FCFA'],['sym','Symptômes'],['int','Intensité /10'],['symAutre','Autre symptôme'],['symT','Heure symptômes'],['gaz','Gaz évacués'],['med','Médicaments'],['medT','Heure médicament'],['selles','Selles'],['stress','Stress'],['notes','Remarques']];
+const COLS=[['d','Date'],['t','Heure'],['type','Moment'],['plat','Plat'],['pers','Nombre de personnes'],['ing','Ingrédients'],['boi','Boissons'],['cuisson','Cuisson'],['prep','Préparé par'],['par','Par qui'],['lieu','Lieu d\'achat'],['lieuType','Type de lieu'],['quartier','Quartier'],['prix','Prix FCFA'],['sym','Symptômes'],['int','Intensité /10'],['symAutre','Autre symptôme'],['symT','Heure symptômes'],['gaz','Gaz évacués'],['med','Médicaments'],['medT','Heure médicament'],['selles','Selles'],['stress','Stress'],['notes','Remarques']];
 function csv(){const c=v=>{v=Array.isArray(v)?v.join(' + '):v??'';v=String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const pl={moi:'Moi-même',achete:'Acheté',autre:'Autre personne'};
   return[COLS.map(x=>x[1]).join(';'),...[...rows].sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)).map(r=>COLS.map(([k])=>c(k==='plat'?(isMeal(r)?mealLabel(r):'Repas sauté'):k==='med'?medTxt(r):k==='medT'?'':k==='prep'?pl[r.prep]||'':r[k])).join(';'))].join('\n')}
